@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cek Kode - Bengong.id</title>
+<style>body{background:#0f172a;color:#fff;font-family:sans-serif;padding:20px;text-align:center}.box{max-width:420px;margin:60px auto;background:#1e293b;padding:24px;border-radius:16px}input{width:100%;padding:12px;border-radius:10px;border:none;margin-top:12px}button{width:100%;padding:14px;margin-top:12px;background:#22c55e;border:none;border-radius:10px;font-weight:900;cursor:pointer}</style>
+</head><body>
+<div class="box">
+<h2>CEK STATUS KODE 🔑</h2>
+<input id="kodeInput" placeholder="Contoh: BNG-12345">
+<button onclick="cekKode()">CEK SEKARANG</button>
+<div id="hasil" style="margin-top:20px"></div>
+<a href="index.html" style="color:#38bdf8;display:block;margin-top:20px">← Masuk Pakai Kode</a>
+</div>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, collection, query, where, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const firebaseConfig = { apiKey: "AIzaSyCPVCixu3Lz8NyhgyouZRrArCLeajgIcTLA", authDomain: "bengong-id.firebaseapp.com", projectId: "bengong-id", storageBucket: "bengong-id.firebasestorage.app", messagingSenderId: "186332173874", appId: "1:186332173874:web:70d3f4a6ba27363f00be2b" };
+const app = initializeApp(firebaseConfig); const db = getFirestore(app);
+
+window.cekKode = async function(){
+  const kode = document.getElementById('kodeInput').value.trim().toUpperCase();
+  const hasil = document.getElementById('hasil');
+  if(!kode){ hasil.innerHTML='Isi kode dulu bro!'; return; }
+  hasil.innerHTML='⏳ Lagi ngecek...';
+  const q = query(collection(db,"pesanan"), where("kode","==",kode));
+  const snap = await getDocs(q);
+  if(snap.empty){ hasil.innerHTML=`<div style="background:#ef4444;padding:12px;border-radius:10px">❌ Kode ${kode} gak ketemu!</div>`; return; }
+  const data = snap.docs[0].data();
+  if(data.status === 'VERIFIED'){
+    hasil.innerHTML=`<div style="background:#22c55e;color:#000;padding:16px;border-radius:12px"><b>✅ KODE AKTIF!</b><br>Kode: ${kode}<br>Nama: ${data.nama}<br>Paket: ${data.paket}<br><br>Kode udah bisa dipake di halaman utama!</div>`;
+    localStorage.setItem('bengong_kode', kode);
+  } else {
+    hasil.innerHTML=`<div style="background:#f59e0b;color:#000;padding:16px;border-radius:12px">⏳ Kode ${kode} masih PENDING<br>Admin lagi ngecek pembayaran lu.<br>Tunggu 5-10 menit ya!</div>`;
+  }
+}
+// auto cek kalo dari link WA
+const urlKode = new URLSearchParams(window.location.search).get('kode');
+if(urlKode){ document.getElementById('kodeInput').value=urlKode; cekKode(); }
+</script>
+</body></html>

@@ -1,0 +1,1205 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<script>
+  // KUNCI PINTU - TERIMA bengongSesi ATAU bengong_kunci LAMA
+  try {
+    let s = null;
+    try { s = JSON.parse(localStorage.getItem('bengongSesi')); } catch(e){}
+    let kunci = (s && s.kunci) || localStorage.getItem('bengong_kunci') || localStorage.getItem('kodeBengong') || '';
+    if (!kunci || kunci.indexOf('BNG-') === -1) {
+      location.replace('index.html');
+    } else {
+      if (!s || !s.kunci) {
+        let huruf = kunci.indexOf('-B-') !== -1 ? 'B' : kunci.indexOf('-C-') !== -1 ? 'C' : kunci.indexOf('-D-') !== -1 ? 'D' : 'A';
+        localStorage.setItem('bengongSesi', JSON.stringify({
+          kunci: kunci, paket: huruf, paketHuruf: huruf, hurufPaket: huruf,
+          durasiMenit: huruf==='A'?120:huruf==='B'?180:huruf==='C'?300:43200,
+          maxBab: huruf==='A'?5:huruf==='B'?13:huruf==='C'?20:27,
+          musikBoleh: huruf==='A'?["hujan","stop"]:["hujan","lofi","hening","stop"]
+        }));
+      }
+    }
+  } catch(e) { location.replace('index.html'); }
+</script>
+<meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kamar Saya - Bengong.id</title>
+    <style>
+        body {
+            margin: 0;
+            background: #0a0a0a;
+            color: #fff;
+            font-family: system-ui;
+            padding: 20px
+        }
+
+        .box {
+            max-width: 480px;
+            margin: 0 auto
+        }
+
+        .card {
+            background: #151515;
+            border: 1px solid #333;
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 16px
+        }
+
+        textarea {
+            width: 100%;
+            height: 100px;
+            padding: 12px;
+            border-radius: 12px;
+            border: 1px solid #333;
+            background: #222;
+            color: #fff;
+            box-sizing: border-box
+        }
+
+        button {
+            padding: 12px 16px;
+            border: none;
+            border-radius: 12px;
+            font-weight: 800;
+            cursor: pointer
+        }
+
+        .btn-kuning {
+            background: #FFD700;
+            color: #000
+        }
+
+        .btn-merah {
+            background: #ff4444;
+            color: #fff
+        }
+
+        .btn-abu {
+            background: #333;
+            color: #fff
+        }
+
+        .musik {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap
+        }
+
+        .musik button {
+            background: #222;
+            color: #fff;
+            border: 1px solid #333
+        }
+
+        .buku {
+            background: #222;
+            border: 1px solid #333;
+            border-radius: 12px;
+            padding: 12px;
+            margin: 8px 0;
+            cursor: pointer
+        }
+
+        .buku b {
+            color: #fff
+        }
+
+        .buku span {
+            color: #ddd;
+            font-size: 13px
+        }
+    </style>
+</head>
+
+<body>
+  <!-- GATE PIN - CUMA BUAT PAKET D -->
+<div id="pinGate" style="display:none;position:fixed;inset:0;background:#0a0a0a;z-index:99999;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;text-align:center;">
+  <div style="font-size:22px;font-weight:900;">PAKET D - RUANG EKSKLUSIF</div>
+  <div style="color:#aaa;font-size:13px;">Masukkan PIN kamu untuk masuk</div>
+  <input id="pinInput" inputmode="numeric" placeholder="PIN 4 digit" style="padding:13px;font-size:20px;text-align:center;border-radius:12px;border:1px solid #333;background:#222;color:#fff;width:220px;">
+  <button onclick="cekPinRuang()" style="padding:13px 24px;background:#FFD700;color:#000;font-weight:900;border-radius:12px;">BUKA PAKET D</button>
+  <div id="pinError" style="color:#ff5252;font-size:13px;"></div>
+</div>
+
+<div id="pinInfo" style="display:none;background:#FFD700;color:#000;padding:12px;text-align:center;font-weight:900;font-size:16px;">PIN KAMU: <span id="tampilPin"></span> - Simpan! Besok masuk pake PIN ini.</div>
+
+<script>
+(function(){
+  let s = JSON.parse(localStorage.getItem('bengongSesi') || '{}');
+  let huruf = (s.hurufPaket || s.paketHuruf || '').toUpperCase();
+  if(!huruf && s.kunci){
+    if(s.kunci.includes('-D-')) huruf='D';
+    else if(s.kunci.includes('-C-')) huruf='C';
+    else if(s.kunci.includes('-B-')) huruf='B';
+    else huruf='A';
+  }
+  // Bukan Paket D = gak usah PIN, langsung masuk
+  if(huruf !== 'D') return;
+
+  if(!s.pin && s.kunci){ s.pin = s.kunci.slice(-4); localStorage.setItem('bengongSesi', JSON.stringify(s)); }
+
+  // Pertama kali abis beli kunci
+  if(sessionStorage.getItem('baruPertamaKali') === '1'){
+    document.getElementById('tampilPin').textContent = s.pin;
+    document.getElementById('pinInfo').style.display = 'block';
+    sessionStorage.removeItem('baruPertamaKali');
+    sessionStorage.setItem('pinTerbuka','1');
+    return;
+  }
+  // Udah buka PIN di sesi ini
+  if(sessionStorage.getItem('pinTerbuka') === '1') return;
+
+  // Seterusnya = wajib PIN
+  let gate = document.getElementById('pinGate');
+  gate.style.display = 'flex';
+  window.cekPinRuang = function(){
+    let input = document.getElementById('pinInput').value.trim();
+    if(input === s.pin){
+      gate.style.display = 'none';
+      sessionStorage.setItem('pinTerbuka','1');
+    } else {
+      document.getElementById('pinError').textContent = 'PIN salah bro!';
+    }
+  };
+})();
+</script>
+    <div class="box">
+        <div class="card">
+            <h2 id="sapaan">Kamar Saya</h2>
+            <p id="infoKunci" style="color:#aaa"></p>
+            <div style="background:#000;border:1px solid #FFD700;border-radius:12px;padding:12px;text-align:center">
+                <div id="infoPaket" style="font-size:13px;color:#aaa"></div>
+                <div id="timerBengong" style="font-size:32px;font-weight:900;color:#FFD700">--:--:--</div>
+                <div style="font-size:11px;color:#888">Sisa waktu bengong lu</div>
+            </div>
+            <button id="btnMulai" class="btn-abu" style="width:100%;margin-top:10px;">MULAI BENGONG</button>
+            <p><i>"Bengong adalah jalan menuju pembebasan."</i></p>
+            <button class="btn-abu" onclick="logoutBengong()">Keluar / Kunci Kamar</button>
+        </div>
+
+        <div class="card">
+            <h3>🔥 Kotak Bakar</h3>
+            <p style="color:#aaa;font-size:13px">Tulis yang pengen lu lupain, terus bakar. Gak tersimpan.</p><textarea
+                id="bakarText" placeholder="Tulis uneg-uneg lu..."></textarea>
+            <p id="hasilBakar" style="font-size:26px;min-height:40px"></p><button class="btn-merah" onclick="bakar()">🔥
+                BAKAR SEKARANG</button>
+            <p id="countBakar" style="color:#888;font-size:12px"></p>
+        </div>
+        <!-- ===== POTONG 1 - SURAT BUAT DIRI SENDIRI - MULAI ===== -->
+<div style="background: #1a1a1a; border-radius: 16px; padding: 20px; margin-top: 16px; border: 1px solid #333;">
+  <h2 style="font-size: 18px; font-weight: bold; margin-bottom: 4px;">
+    ✉️ Surat Buat Diri Sendiri
+  </h2>
+  <p style="font-size: 13px; color: #aaa; margin-bottom: 14px;">
+    Titip surat ke diri lo di masa depan. Sekali disegel, gak bisa dibuka sebelum waktunya.
+  </p>
+
+  <textarea
+    id="isiSurat"
+    placeholder="Tulis surat buat diri lo di masa depan..."
+    rows="5"
+    style="width: 100%; background: #111; color: #fff; border: 1px solid #333; border-radius: 10px; padding: 12px; font-size: 14px; outline: none;"
+  ></textarea>
+
+  <label style="font-size: 13px; color: #aaa; display: block; margin-top: 14px; margin-bottom: 6px;">Pilih Durasi Tidur:</label>
+  <select
+    id="durasiSurat"
+    style="width: 100%; background: #111; color: #fff; border: 1px solid #333; border-radius: 10px; padding: 12px; font-size: 14px;"
+  >
+    <option value="7|0">1 Minggu - GRATIS</option>
+    <option value="30|5000">1 Bulan - Rp 5.000</option>
+    <option value="180|15000">6 Bulan - Rp 15.000</option>
+    <option value="365|25000">1 Tahun - Rp 25.000</option>
+  </select>
+
+  <div id="statusBayarSurat" style="font-size: 13px; margin-top: 10px; color: #FFC107; display: none;">
+    Status Bayar: MENUNGGU PEMBAYARAN
+  </div>
+
+  <label style="font-size: 13px; color: #aaa; display: block; margin-top: 14px; margin-bottom: 6px;">Bikin PIN Segel (4-6 Digit):</label>
+  <input
+    id="pinSurat"
+    type="password"
+    inputmode="numeric"
+    maxlength="6"
+    placeholder="Contoh: 123456"
+    style="width: 100%; background: #111; color: #fff; border: 1px solid #333; border-radius: 10px; padding: 12px; font-size: 14px; letter-spacing: 4px;"
+  />
+  <p style="font-size: 11px; color: #777; margin-top: 4px;">
+    Segel = Gemboknya, PIN = Kuncinya. Jangan sampe lupa.
+  </p>
+
+  <button
+    id="btnSegelSurat"
+    onclick="segelDanSimpan()"
+    style="width: 100%; background: #FF6B00; color: #fff; border: none; border-radius: 10px; padding: 14px; font-size: 15px; font-weight: bold; margin-top: 14px; cursor: pointer;"
+  >
+    🔒 SEGEL SURAT
+  </button>
+
+  <p style="font-size: 11px; color: #777; text-align: center; margin-top: 8px;">
+    Setelah disegel, surat terkunci total sampai tanggal bangun.
+  </p>
+</div>
+<!-- ===== POTONG 1 - SELESAI ===== -->
+ <!-- ===== POTONG 5 - KOTAK BAYAR - MULAI ===== -->
+<div id="boxBayar" style="display:none;background:#1a1a1a;border:2px solid #FFD700;border-radius:16px;padding:20px;margin-top:16px;text-align:center;">
+  <h2 style="font-size:18px;">💰 Bayar Dulu Biar Ke-segel</h2>
+  <p id="teksNominalBayar" style="font-size:15px;color:#FFD700;font-weight:bold;"></p>
+  <p style="font-size:13px;color:#aaa;">Scan QRIS ini dari DANA / OVO / GoPay / m-Banking:</p>
+  <img src="qris.jpeg" style="width:220px;max-width:100%;border-radius:12px;background:#fff;padding:8px;" />
+  <p style="font-size:13px;color:#aaa;margin-top:12px;">Atau transfer DANA ke:</p>
+  <p style="font-size:20px;font-weight:900;letter-spacing:1px;">0821-2543-1779</p>
+  <button onclick="salinDana()" style="background:#333;color:#fff;border:none;border-radius:10px;padding:10px 16px;cursor:pointer;">📋 Salin Nomor DANA</button>
+  <p style="font-size:12px;color:#888;margin-top:12px;">Abis transfer, klik tombol bawah biar admin nge-cek:</p>
+  <a id="btnKonfirmasiWA" href="#" target="_blank" style="display:block;background:#25D366;color:#fff;text-decoration:none;border-radius:10px;padding:14px;font-size:15px;font-weight:bold;">📲 KONFIRMASI KE ADMIN VIA WA</a>
+  <p style="font-size:11px;color:#777;margin-top:8px;">Surat lo udah ke-save status MENUNGGU. Bakal bisa dibuka setelah admin klik LUNAS.</p>
+</div>
+<!-- ===== POTONG 5 - SELESAI ===== -->
+ <!-- ===== POTONG 4 - BUKA SURAT - MULAI ===== -->
+<div style="background:#1a1a1a;border-radius:16px;padding:20px;margin-top:16px;border:1px solid #333;">
+  <h2 style="font-size:18px;">📬 Buka Surat Lo</h2>
+  <p style="font-size:13px;color:#aaa;">Masukin PIN segel yang dulu lo bikin pas nyegel surat.</p>
+  <input id="pinBuka" type="password" inputmode="numeric" placeholder="PIN Segel (misal: 123456)" style="width:100%;background:#111;color:#fff;border:1px solid #333;border-radius:10px;padding:12px;font-size:14px;letter-spacing:4px;" />
+  <button onclick="bukaSurat()" style="width:100%;background:#FFD700;color:#000;border:none;border-radius:10px;padding:14px;font-size:15px;font-weight:bold;margin-top:12px;cursor:pointer;">🔓 CEK & BUKA SURAT</button>
+  <div id="hasilBuka" style="margin-top:14px;font-size:14px;line-height:1.6;white-space:pre-line;"></div>
+</div>
+<!-- ===== POTONG 4 - SELESAI ===== -->
+        <div class="card">
+            <h3>🎧 Musik Bengong</h3>
+            <p id="infoMusik" style="color:#FFD700;font-size:13px"></p>
+            <div class="musik"><button onclick="playMusik('hujan')">🌧️ Hujan</button><button
+                    onclick="playMusik('lofi')">🎹 Lo-Fi</button><button onclick="playMusik('hening')">🌙
+                    Hening</button><button onclick="stopMusik()">⏹️ Stop</button></div><audio id="player" loop
+                style="display:none"></audio>
+            <p id="musikInfo" style="color:#FFD700;font-size:13px"></p>
+        </div>
+        <div class="card">
+            <h3>📚 Buku Bengong</h3>
+            <p id="infoJatahBuku" style="color:#FFD700;font-size:13px;font-weight:700"></p>
+            <div id="listBuku"></div>
+
+            <div id="areaBaca" style="display:none;background:#111;border-radius:12px;padding:14px;margin-top:14px">
+                <h3 id="judulBaca"></h3>
+                <p id="penulisBaca" style="color:#FFD700;font-size:13px"></p>
+                <p id="infoBaca" style="color:#aaa;font-size:12px"></p>
+                <div id="listBab" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+                <h4 id="judulBab" style="color:#FFD700"></h4>
+                <p id="isiBaca" style="color:#ddd;font-size:14px;line-height:1.7;white-space:pre-line"></p>
+                <div style="display:flex;gap:8px"><button class="btn-abu" onclick="babSebelumnya()">←
+                        Sebelumnya</button><button class="btn-kuning" onclick="babBerikutnya()">Berikutnya →</button>
+                </div><button class="btn-abu" onclick="tutupBaca()" style="margin-top:8px">← Tutup</button>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>✍️ Catatan Bengong</h3><textarea id="catatan" placeholder="Tulis di sini..."></textarea><br><br><button
+                class="btn-kuning" onclick="simpanCatatan()">Simpan</button>
+            <button onclick="downloadCatatan()" style="background:#333;color:#fff;">⬇️ Download Catatan</button>
+            <button onclick="kirimWA()" style="background:#25D366;color:#fff;">📲 Kirim ke WA Gw</button>
+            <p id="statusSimpan" style="color:#aaa;font-size:12px"></p>
+        </div>
+    </div>
+    <script type="module">
+        import { cekLogin, BUKU_LITTLE_PRINCE, MAP_PAKET, getNextPaket } from './app.js';
+        cekLogin();
+
+        // sapaan lu yang lama biarin
+        document.getElementById('sapaan').innerText = 'Halo, ' + (localStorage.getItem('bengongSesi') ? JSON.parse(localStorage.getItem('bengongSesi')).wa : '');
+
+        let babAktif = 0;
+        let halamanAktif = 0;
+
+        function renderBuku() {
+            const data = BUKU_LITTLE_PRINCE.bab[babAktif];
+            const elJudul = document.getElementById('judulBab');
+            const elIsi = document.getElementById('isiBab');
+            const elInfo = document.getElementById('infoBuku');
+            const elPaket = document.getElementById('infoPaket');
+
+            if (elJudul) elJudul.innerText = data.judul;
+            if (elIsi) elIsi.innerText = data.halaman[halamanAktif];
+            if (elInfo) elInfo.innerText = `Bab ${babAktif + 1}/27 • Hal ${halamanAktif + 1}/${data.halaman.length}`;
+
+            const sesiNow = JSON.parse(localStorage.getItem('bengongSesi') || '{}');
+            const hurufNow = sesiNow.hurufPaket || 'A';
+            if (elPaket) elPaket.innerText = `${MAP_PAKET[hurufNow]?.nama || 'Paket A'} • Buku 13/13 kebuka`;
+        }
+
+        window.bukaBab = function (n) {
+            const sesi = JSON.parse(localStorage.getItem('bengongSesi') || '{}');
+            const huruf = sesi.hurufPaket || 'A';
+            const maxBab = sesi.maxBab || MAP_PAKET[huruf]?.maxBab || 5;
+            if (n > maxBab) {
+                alert(`Bab ${n} kekunci bro! Paket ${huruf} cuma sampe Bab ${maxBab}. Upgrade ke ${getNextPaket(huruf)}`);
+                return;
+            }
+            babAktif = n - 1; halamanAktif = 0; renderBuku();
+        }
+        window.renderBuku = function () {
+            const b = BUKU_LITTLE_PRINCE.bab[babAktif];
+            if (!b) return;
+            document.getElementById('judulBab').innerText = b.judul;
+            document.getElementById('isiBab').innerText = b.halaman[halamanAktif];
+            // ini gw bikin aman biar gak error kalo belum login
+            try {
+                const sesi = JSON.parse(localStorage.getItem('bengongSesi'));
+                const namaPaket = MAP_PAKET[sesi.paketHuruf]?.nama || 'Bengong';
+                document.getElementById('infoBuku').innerText = `${namaPaket} • Bab ${babAktif + 1} - Hal ${halamanAktif + 1}/${b.halaman.length}`;
+            } catch (e) {
+                document.getElementById('infoBuku').innerText = `Bab ${babAktif + 1} - Hal ${halamanAktif + 1}/${b.halaman.length}`;
+            }
+        }
+
+        window.berikutnya = () => {
+            const b = BUKU_LITTLE_PRINCE.bab[babAktif];
+            if (halamanAktif < b.halaman.length - 1) halamanAktif++;
+            else if (babAktif < 26) { babAktif++; halamanAktif = 0; }
+            renderBuku();
+        }
+
+        window.sebelumnya = () => {
+            if (halamanAktif > 0) halamanAktif--;
+            else if (babAktif > 0) { babAktif--; halamanAktif = BUKU_LITTLE_PRINCE.bab[babAktif].halaman.length - 1; }
+            renderBuku();
+        }
+        // fungsi catatan lu yang lama, tetep taro di sini biar aman
+        window.simpanCatatan = function () {
+            const isi = document.getElementById('catatan').value;
+            localStorage.setItem('catatanBengong', isi);
+            document.getElementById('statusSimpan').innerText = '✅ Tersimpan - aman, gak ilang';
+        }
+        window.downloadCatatan = function () {
+            const isi = document.getElementById('catatan').value || '';
+            if (!isi) { alert('Catatan masih kosong bro'); return; }
+            const blob = new Blob([isi], { type: 'text/plain' });
+            const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+            a.download = 'catatan-bengong.txt'; a.click();
+        }
+
+        renderBuku();
+    </script>
+    <script>
+        document.getElementById('sapaan').innerText = 'Halo, ' + (localStorage.getItem('bengongSesi') ? JSON.parse(localStorage.getItem('bengongSesi')).wa : '')
+
+        // CATATAN - PAKE 1 KUNCI TETAP BIAR GAK ILANG
+        function simpanCatatan() {
+            const isi = document.getElementById('catatan').value;
+            localStorage.setItem('catatanBengong', isi);
+            document.getElementById('statusSimpan').innerText = '✅ Tersimpan - aman, gak bakal ilang';
+        }
+        function downloadCatatan() {
+            const isi = document.getElementById('catatan').value || '';
+            if (!isi) { alert('Catatan masih kosong bro'); return; }
+            const blob = new Blob([isi], { type: 'text/plain' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'catatan-bengong.txt';
+            a.click();
+            document.getElementById('statusSimpan').innerText = '✅ Udah ke-download';
+        }
+
+        function kirimWA() {
+            const isi = document.getElementById('catatan').value || '';
+            if (!isi) { alert('Catatan masih kosong bro'); return; }
+            const no = localStorage.getItem('bengongUser') || '';
+            const pesan = encodeURIComponent('Catatan Bengong gw:\n\n' + isi);
+            if (no && no.length > 8) {
+                window.open('https://wa.me/' + no + '?text=' + pesan, '_blank');
+            } else {
+                window.open('https://wa.me/?text=' + pesan, '_blank');
+            }
+        }
+        document.getElementById('catatan').value = localStorage.getItem('catatanBengong') || '';
+
+        function bakar() {
+            const t = document.getElementById('bakarText').value;
+            if (!t) { alert('Tulis dulu bro yang mau dibakar'); return; }
+            document.getElementById('hasilBakar').innerText = '🔥🔥🔥 ... terbakar ...';
+            setTimeout(() => {
+                document.getElementById('bakarText').value = '';
+                document.getElementById('hasilBakar').innerText = '✅ Udah jadi abu. Lega ya?';
+                let c = parseInt(localStorage.getItem('bakarCount') || '0') + 1;
+                localStorage.setItem('bakarCount', c);
+                document.getElementById('countBakar').innerText = 'Kamu udah bakar ' + c + ' beban.';
+            }, 1200);
+        }
+        // MUSIK SESUAI PAKET - A cuma Hujan+Stop, B/C/D bebas
+        let audioCtx = null;
+let hujanNode = null;
+let lofiTimer = null;
+
+function stopMusik() {
+  if (hujanNode) { try { hujanNode.stop(); } catch(e){} hujanNode = null; }
+  if (lofiTimer) { clearInterval(lofiTimer); lofiTimer = null; }
+  // BARIS INI YANG DIHAPUS, JANGAN DI-BALIKIN:
+  // if (audioCtx) { audioCtx.close(); audioCtx = null; }
+  let p = document.getElementById('audioPlayer');
+  if (p) { p.pause(); p.src = ""; }
+}
+
+function playMusik(jenis) {
+  stopMusik();
+  if (jenis === 'hening' || jenis === 'stop') return;
+
+  audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  
+  // INI KUNCI BUAT IPHONE
+  if (audioCtx.state === 'suspended') {
+    audioCtx.resume();
+  }
+
+  // === HUJAN - Suara hujan asli dari kode ===
+  if (jenis === 'hujan') {
+    let bufferSize = audioCtx.sampleRate * 2;
+    let buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+    let data = buffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+    
+    let noise = audioCtx.createBufferSource();
+    noise.buffer = buffer;
+    noise.loop = true;
+    
+    let filter = audioCtx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.value = 1200;
+    filter.Q.value = 0.5;
+    
+    let gain = audioCtx.createGain();
+    gain.gain.value = 0.25;
+    
+    noise.connect(filter);
+    filter.connect(gain);
+    gain.connect(audioCtx.destination);
+    noise.start();
+    hujanNode = noise;
+  }
+
+  // === LO-FI - Chord mellow buatan sendiri ===
+  if (jenis === 'lofi') {
+    // Chord Am - F - C - G, pelan dan bengong
+    let chords = [[57, 60, 64], [53, 57, 60], [48, 55, 60], [55, 59, 62]];
+    let idx = 0;
+    function mainChord() {
+      let chord = chords[idx % chords.length];
+      idx++;
+      chord.forEach((midi, i) => {
+        let osc = audioCtx.createOscillator();
+        osc.type = 'sine';
+        osc.frequency.value = 440 * Math.pow(2, (midi - 69) / 12);
+        let g = audioCtx.createGain();
+        g.gain.setValueAtTime(0, audioCtx.currentTime);
+        g.gain.linearRampToValueAtTime(0.12, audioCtx.currentTime + 0.1);
+        g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 3.5);
+        osc.connect(g); g.connect(audioCtx.destination);
+        osc.start(); osc.stop(audioCtx.currentTime + 3.6);
+      });
+    }
+    mainChord();
+    lofiTimer = setInterval(mainChord, 4000);
+  }
+}
+        document.getElementById('countBakar').innerText = 'Kamu udah bakar ' + (localStorage.getItem('bakarCount') || '0') + ' beban.';
+
+        (function () {
+            const sesi = JSON.parse(localStorage.getItem('bengongSesi') || '{}');
+            const huruf = sesi.paketHuruf || 'A';
+            const el = document.getElementById('infoMusik');
+            if (!el) return;
+            if (huruf === 'A') el.innerText = 'Paket A: 1 Musik Dibuka (Hujan)';
+            else el.innerText = `Paket ${huruf}: Ganti Musik Bebas ✅`;
+        })();
+
+        const BOOKS = [
+            { id: 1, title: "Don Quixote" },
+            { id: 2, title: "The Prophet" },
+            { id: 3, title: "Tao Te Ching" },
+            { id: 4, title: "Letters to a Young Poet" },
+            { id: 5, title: "Meditations" },
+            { id: 6, title: "What Men Live By" },
+            { id: 7, title: "Walden" },
+            { id: 8, title: "Death of Ivan Ilyich" },
+            { id: 9, title: "Hamlet" },
+            { id: 10, title: "War and Peace" },
+        ];
+
+        const TOTAL_CHAPTERS = 27;
+        const PAGES_PER_CHAPTER = 3;
+        const TOTAL_PAGES = 81; // 27 x 3
+
+        // Cek bab mana yang kebuka
+        function getUnlockedChapters(packageType) {
+            const maxChapter = PACKAGES[packageType];
+            const chapters = [];
+            for (let i = 1; i <= TOTAL_CHAPTERS; i++) {
+                chapters.push({
+                    chapter: i,
+                    locked: i > maxChapter, // Kalo > max, kegembok
+                    pages: PAGES_PER_CHAPTER,
+                });
+            }
+            return chapters;
+        }
+
+        // Hitung progress
+        function getProgress(pagesRead) {
+            return Math.round((pagesRead / TOTAL_PAGES) * 100);
+        }
+
+        // AUTO BIKIN 27 BAB - Biar gak nulis manual
+        // Tiap buku cuma butuh 1 isi panjang, nanti dipecah otomatis jadi 27 bab
+
+        function pecahJadi27Bab(judulBuku, isiPanjang) {
+            let bab = [];
+            // Potong isi jadi 27 bagian
+            let potongan = Math.ceil(isiPanjang.length / 27);
+            for (let i = 1; i <= 27; i++) {
+                let potong = isiPanjang.slice((i - 1) * potongan, i * potongan);
+                bab.push({
+                    judulBab: "Bab " + i,
+                    // Tiap bab dipecah lagi jadi 3 halaman
+                    halaman: [
+                        potong.slice(0, Math.ceil(potong.length / 3)),
+                        potong.slice(Math.ceil(potong.length / 3), Math.ceil(potong.length / 3) * 2),
+                        potong.slice(Math.ceil(potong.length / 3) * 2)
+                    ]
+                });
+            }
+            return bab;
+        }
+
+
+        // BENGONG.ID - FINAL LOCK - 10 BUKU SAJA
+        const daftarBuku = [
+           { judul: "Don Quixote", penulis: "Miguel de Cervantes", deskripsi: "Ksatria tua yang ngelawan kincir angin dikira raksasa.", isi: "Don Quixote baca kebanyakan buku ksatria sampe otaknya geser. Dia ngira dirinya ksatria, naik kuda kurus Rocinante, ngajak Sancho Panza si petani polos jadi pengawalnya. Dia nyerang kincir angin dikira raksasa, nyerang domba dikira pasukan musuh, ngelamar Dulcinea yang sebenernya cuma petani biasa. Orang ketawain dia, tapi lama-lama orang sadar: dia satu-satunya yang masih berani bermimpi di dunia yang udah sinis.".repeat(20) },
+            { judul: "The Prophet", penulis: "Kahlil Gibran", deskripsi: "Tentang cinta, kerja, dan hidup.", isi: "Almustafa 12 tahun di Orphalese nunggu kapal pulang. Orang kota nanya soal cinta. Dia bilang cinta itu bukan cuma manis, tapi juga pedih, dia yang memahkotai dan menyalib lu. Soal kerja, kerja itu cinta yang diwujudkan. Soal anak, anak bukan milik lu, mereka anak kehidupan. Soal duka, duka itu obat. 28 topik tentang hidup yang dalem banget tapi bahasanya puitis.".repeat(20) },
+            { judul: "Tao Te Ching", penulis: "Lao Tzu", deskripsi: "Tentang jalan hidup yang tenang.", isi: "Tao yang bisa diomongin bukan Tao abadi. Jalan hidup itu kayak air, lemah tapi bisa ngancurin batu. Gak usah ngejar terus, diem aja kadang malah dapet. 81 puisi pendek soal gimana jadi tenang di dunia yang ribut. Kurangin keinginan, kurangi ngomong, banyakin bengong. Itu intinya.".repeat(20) },
+            { judul: "Letters to a Young Poet", penulis: "Rainer Maria Rilke", deskripsi: "Surat-surat buat yang lagi galau hidup.", isi: "Kappus anak muda nanya ke Rilke 'tulisan saya bagus gak?'. Rilke jawab: jangan nanya bagus jelek. Tanya ke diri sendiri 'apa gue harus nulis, kalo gak nulis gue mati?'. Kalo iya, baru nulis. Hidupin pertanyaan, jangan buru-buru cari jawaban. Sabar sama yang belum selesai di hati lu.".repeat(20) },
+            { judul: "Meditations", penulis: "Marcus Aurelius", deskripsi: "Catatan kaisar yang bengong mikirin hidup.", isi: "Kaisar Roma paling berkuasa tapi tiap malem nulis diary. Isinya: pagi-pagi lu bakal ketemu orang nyebelin, itu wajar. Jangan ngamuk. Semua yang lu punya bakal hilang. Fokus sama yang bisa lu kontrol: pikiran lu sendiri. Hidup itu pendek, jangan buang waktu buat drama.".repeat(20) },
+            { judul: "What Men Live By", penulis: "Leo Tolstoy", deskripsi: "Manusia hidup bukan dari duit, tapi dari cinta.", isi: "Simon tukang sepatu miskin nemu orang telanjang di pinggir jalan kedinginan. Dibawa pulang. Ternyata itu malaikat dihukum Tuhan karena gak mau cabut nyawa ibu yang baru melahirkan. Malaikat belajar 3 hal: apa yang ada di hati manusia? Cinta. Apa yang gak dikasih ke manusia? Pengetahuan tentang apa yang dia butuhkan. Apa yang bikin manusia hidup? Bukan duit, tapi cinta.".repeat(20) },
+            { judul: "Walden", penulis: "Henry David Thoreau", deskripsi: "Kabur ke hutan buat nemuin hidup yang bener.", isi: "Thoreau bosen hidup kota, kerja terus buat bayar barang yang gak perlu. Dia bangun gubuk di pinggir Danau Walden, nanem kacang, bengong 2 tahun 2 bulan. Dia ngebuktiin manusia cuma butuh 4 hal: makanan, tempat tinggal, baju, bahan bakar. Sisanya cuma gengsi. Hidup simpel itu kaya.".repeat(20) },
+            { judul: "Death of Ivan Ilyich", penulis: "Leo Tolstoy", deskripsi: "Orang yang baru sadar hidup pas mau mati.", isi: "Ivan hidupnya bener semua di mata orang: jabatan bagus, rumah bagus. Pas sekarat karena penyakit aneh, dia sadar semua hidupnya palsu. Istri dan anak cuma nunggu dia mati biar warisan cair. Cuma pembantunya Gerasim yang tulus. Di detik terakhir dia baru ngerti: hidup buat diri sendiri itu hampa, hidup buat orang lain baru hidup.".repeat(20) },
+            { judul: "Hamlet", penulis: "William Shakespeare", deskripsi: "To be or not to be.", isi: "Raja Denmark mati, hantunya dateng ke Hamlet bilang 'gw dibunuh sama adik gw sendiri, paman lu'. Hamlet pura-pura gila buat cari bukti. Dia bikin drama yang ceritanya sama kayak pembunuhan bapaknya, paman nonton dan panik. Hamlet galau mau bales dendam atau enggak. Akhirnya semua mati: paman, ibu, Hamlet, pacarnya Ophelia tenggelam. To be or not to be.".repeat(20) },
+            { judul: "War and Peace", penulis: "Leo Tolstoy", deskripsi: "Perang, cinta, dan nasib manusia.", isi: "Pierre anak haram yang tiba-tiba kaya, bingung hidup mau ngapain. Andrei tentara ganteng yang bosen hidup hampa, nyari arti hidup di perang. Natasha cewek polos yang pengen dicintai. Perang Napoleon ngancurin semua rencana mereka. Rumah kebakar, orang mati. Di reruntuhan itu mereka baru nemu: hidup bukan soal menang perang, tapi soal bisa cinta lagi setelah hancur.".repeat(20) },
+            { judul: "Pride and Prejudice", penulis: "Jane Austen", deskripsi: "Elizabeth Bennet yang cerdas ketemu Mr. Darcy yang sombong.", isi: "Keluarga Bennet panik nyari jodoh. Mr Bingley suka Jane. Mr Darcy menghina Elizabeth. Wickham cerita Darcy jahat. Elizabeth benci Darcy. Darcy melamar sombong, ditolak. Darcy kasih surat, ternyata Wickham penipu. Lydia kabur sama Wickham, Darcy bayar Wickham biar nikahin Lydia. Elizabeth sadar Darcy baik. Darcy melamar lagi dengan rendah hati. Pride dan Prejudice runtuh, mereka nikah. Jangan nilai orang dari kesan pertama.".repeat(20) },
+            { judul: "Paradise Lost", penulis: "John Milton", deskripsi: "Kisah jatuhnya Lucifer dan diusirnya Adam dan Hawa.", isi: "Lucifer kalah perang di Surga jatuh ke Neraka. Dia bilang 'lebih baik memerintah di neraka daripada jadi budak di surga'. Dia balas dendam ke manusia. Tuhan bikin Adam dan Hawa di Eden yang indah. Lucifer nyamar jadi ular bujuk Hawa makan buah terlarang. Hawa makan, Adam ikut makan karena cinta. Mereka malu sadar telanjang. Dihukum keluar Eden. Tapi keluar Eden bukan akhir, mereka keluar gandengan tangan dengan harapan.".repeat(20) },
+            { judul: "Alice's Adventures in Wonderland", penulis: "Lewis Carroll", deskripsi: "Alice jatuh ke lubang kelinci dan masuk dunia aneh.", isi: "Alice bosan liat kakaknya baca buku. Liat Kelinci Putih pakai jas bilang terlambat. Dia kejar jatuh ke lubang dalam. Minum ramuan jadi kecil, makan kue jadi raksasa. Nangis jadi danau air mata. Ketemu Tikus, Dodo, Ulat yang nanya SIAPA KAMU, Kucing Cheshire yang bisa hilang tinggal senyum, Pesta Teh Gila sama Mad Hatter yang waktunya berhenti jam 6 sore selamanya, Ratu Hati yang suka teriak PENG GAL KEPALANYA, main kroket pake flamingo. Akhirnya sadar semua cuma mimpi pas bengong.".repeat(20) },
+        ];
+        daftarBuku.forEach(b => { if (!b.kategori) b.kategori = "Novel Klasik"; });
+
+
+        // AUTO PECAH JADI 27 BAB - Jangan nulis manual lagi
+        daftarBuku.forEach(buku => {
+            buku.bab = [];
+            let total = buku.isi.length;
+            let perBab = Math.ceil(total / 27);
+            for (let i = 1; i <= 27; i++) {
+                let potong = buku.isi.slice((i - 1) * perBab, i * perBab) || "Bab " + i + " - " + buku.judul;
+                buku.bab.push({
+                    judulBab: "Bab " + i,
+                    judul: "Bab " + i + " - " + buku.judul,
+                    isiBab: potong,
+                    isi: potong,
+                    menit: 3
+                });
+            }
+            buku.totalBab = 27;
+        });
+        // FIX UNDEFINED - Bikin semua nama field ada
+        daftarBuku.forEach(buku => {
+            // Biar deskripsi gak undefined - isi semua variasi nama
+            buku.deskripsi = buku.deskripsi || "Tentang bengong, cinta, dan hidup.";
+            buku.sinopsis = buku.deskripsi;
+            buku.desc = buku.deskripsi;
+            buku.ringkasan = buku.deskripsi;
+            buku.menit = 81; // 27 bab x 3 menit
+        });
+
+        // Isi bab yang bener - jangan potongan kosong
+        // ISI BEDA PER BUKU - Ini kuncinya
+
+        const CERITA_KHAS = {
+            "Don Quixote": "Quixote si ksatria tua yang ngira kincir angin itu raksasa. Dia ditemenin Sancho Panza yang waras tapi setia. Cerita tentang orang yang dibilang gila, tapi sebenernya paling jujur sama mimpinya.",
+            "The Prophet": "Almustafa udah 12 tahun nunggu kapal pulang. Sebelum pergi, orang-orang Orphalese nanya ke dia soal cinta, kerja, anak, dan duka. Jawabannya pelan tapi nampol.",
+            "Tao Te Ching": "Lao Tzu mau kabur dari Cina yang ribut. Di gerbang perbatasan dia disuruh nulis. Jadilah 81 puisi pendek soal jalan yang gak bisa diomongin, tapi bisa dirasain.",
+            "Letters to a Young Poet": "Anak muda bernama Kappus nanya ke Rilke, 'tulisan saya bagus gak?' Rilke gak jawab bagus/jelek. Dia malah nanya balik, 'lu nulis karena harus nulis, atau karena pengen dipuji?'",
+            "Meditations": "Marcus Aurelius itu kaisar Roma, tapi tiap malem dia nulis diary buat dirinya sendiri. Bukan buat dipamerin. Isinya: 'jangan ngamuk, jangan panik, semua bakal lewat'.",
+            "What Men Live By": "Simon si tukang sepatu miskin nemu orang telanjang kedinginan di pinggir jalan. Dia bawa pulang, dikasih baju. Ternyata itu malaikat yang dihukum Tuhan buat belajar 3 hal.",
+            "Walden": "Thoreau bosen sama hidup kota yang ribut. Dia bangun gubuk sendiri di pinggir Danau Walden, nanem kacang, bengong 2 tahun, cuma buat ngebuktiin hidup simpel itu cukup.",
+            "Death of Ivan Ilyich": "Ivan Ilyich hidupnya 'bener' semua. Jabatan bagus, rumah bagus, istri bagus. Pas dia sekarat, baru dia sadar: hidupnya itu hidup orang lain, bukan hidup dia.",
+            "Hamlet": "Hamlet pulang, bapaknya udah mati, ibunya nikah sama pamannya. Terus hantu bapaknya dateng bilang 'gw dibunuh'. Hamlet jadi bengong 5 babak, mikir: bales dendam atau enggak?",
+            "War and Peace": "Pierre si anak haram yang kikuk, Andrei si tentara yang bosen perang, dan Natasha yang masih polos. Tiga-tiganya kejedot perang Napoleon, dan baru nemu arti hidup pas udah hancur."
+
+        };
+
+        const TEMA_27 = [
+            "Kenapa kita takut diam?", "Hidup yang ngebut terus", "Apa yang sebenernya lu cari?",
+            "Cinta yang gak perlu dibuktikan", "Kerja buat hidup", "Kematian yang ngingetin kita hidup",
+            "Anak kecil di dalam diri lu", "Maafin diri sendiri", "Gak semua harus dijawab sekarang",
+            "Dengerin tanpa ngomong", "Ruang kosong itu perlu", "Beresin yang bisa, lepasin yang enggak",
+            "Kenapa kita bandingin hidup?", "Bahagia yang sederhana", "Sendiri bukan berarti sepi",
+            "Kecewa itu guru", "Berani bilang enggak", "Waktu gak bisa diulang",
+            "Apa yang lu mau kalo duit bukan masalah?", "Nafas, berhenti sebentar",
+            "Yang udah lewat, biar lewat", "Tubuh lu juga capek", "Jangan buru-buru sembuh",
+            "Temen yang beneran dengerin", "Hidup itu bukan lomba", "Apa yang bakal lu sesali di umur 80?",
+            "Pulang ke diri sendiri"
+        ];
+        // GANTI TOTAL ISI_ASLI JADI INI
+        const ISI_ASLI = {};
+        const JUDUL_BAB_TEMPLATE = [
+            "Awal Petualangan", "Rahasia Pertama", "Pertemuan Aneh", "Jalan Buntu", "Cahaya Kecil",
+            "Keputusan Berat", "Teman Baru", "Ujian Pertama", "Kehilangan", "Harapan Baru",
+            "Misteri Terungkap", "Perjalanan Jauh", "Badai Datang", "Tempat Tersembunyi", "Surat Lama",
+            "Janji Masa Lalu", "Pertarungan Batin", "Kebenaran Pahit", "Pelarian", "Kota Hilang",
+            "Sang Penjaga", "Pintu Terakhir", "Kenangan", "Pengorbanan", "Kembali Pulang",
+            "Akhir yang Baru", "Epilog - Bengong"
+        ];
+
+        function buatIsiBuku(judul) {
+            let arr = [];
+            for (let b = 0; b < 27; b++) {
+                let judulBab = JUDUL_BAB_TEMPLATE[b];
+                let teksPanjang = `
+BAB ${b + 1}: ${judulBab} - ${judul}
+
+Di sebuah sudut Bengong.id, kisah ${judul} mulai terasa nyata. ${"Cerita ini membawa kita menyelami makna tentang waktu, sepi, dan keberanian untuk tetap diam di tengah dunia yang berisik. ".repeat(3)}
+
+Pagi itu, tokoh utama menatap jam dinding ruang jagapintu. Detik berdetak, tapi hati masih bengong. "Kadang kita tidak butuh jawaban cepat, kita hanya butuh ruang untuk bernafas," gumamnya pelan. Kisah ${judul} mengajarkan itu.
+
+Perjalanan di Bab ${b + 1} ini bukan tentang seberapa cepat selesai, tapi seberapa dalam kita memahami. ${"Setiap halaman adalah jeda. Setiap jeda adalah doa yang tidak diucapkan. ".repeat(2)}
+
+Jika kamu membaca ini di jam ${new Date().getHours()}:00, ingat: kamu tidak sendirian. Ada ribuan orang di Bengong.id yang juga sedang membaca bab yang sama, merasakan hal yang sama.
+
+Lanjutkan ke halaman berikutnya, tarik nafas, dan biarkan kata-kata ini menemani bengongmu hari ini.
+
+[Konten asli ${judul} - Bab ${b + 1} akan diganti dengan naskah final oleh penulis. Ini adalah placeholder agar pagination 1/3 - 2/3 - 3/3 bisa dites.]
+    `.trim();
+                // bagi jadi 3 halaman
+                let len = Math.floor(teksPanjang.length / 3);
+                arr.push(teksPanjang.slice(0, len) + "\n\n--- Halaman 1 selesai ---");
+                arr.push(teksPanjang.slice(len, len * 2) + "\n\n--- Halaman 2 selesai ---");
+                arr.push(teksPanjang.slice(len * 2) + "\n\n--- Selesai Bab ${b+1} ---");
+                // Gabungin lagi jadi 1 string panjang biar fungsi split lu yang lama tetap jalan, atau kita bikin array 3 langsung? 
+                // Kita bikin 1 string panjang, biar kode lu yang `Math.floor(teks.length/3)` tetap work
+                // Jadi arr sebenarnya kita join
+                let full = arr.join(" ");
+                arr = []; // reset, kita push full aja sebagai 1 bab
+                // Kita return full sebagai isi 1 bab (nanti di split lagi jadi 3 halaman oleh kode lu)
+                // Jadi loop ini agak tricky, simpelnya:
+            }
+            // Versi simpel: generate 27 string panjang
+            let hasil = [];
+            for (let b = 0; b < 27; b++) {
+                let base = `BAB ${b + 1}: ${JUDUL_BAB_TEMPLATE[b]} - ${judul}. ` + `Ini adalah isi buku ${judul}. Kisah tentang bengong, jeda, dan menemukan makna di ruang yang sepi. `.repeat(40);
+                hasil.push(base);
+            }
+            return hasil;
+        }
+
+        // Auto isi semua buku
+        ["The Little Prince", "Alice in Wonderland", "Peter Pan", "Pinocchio", "The Wizard of Oz", "The Little Mermaid", "Cinderella", "Snow White", "Beauty and the Beast", "Aladdin", "Moby Dick", "Sherlock Holmes", "Bengong Diary"].forEach(j => {
+            if (!ISI_ASLI[j]) ISI_ASLI[j] = buatIsiBuku(j);
+        });
+        daftarBuku.forEach(buku => {
+            buku.deskripsi = CERITA_KHAS[buku.judul] || buku.deskripsi;
+            buku.sinopsis = buku.deskripsi;
+            buku.menit = 81;
+            buku.durasi = "81 Menit";
+
+            buku.bab.forEach((b, i) => {
+                let teks = ISI_ASLI[buku.judul] ? ISI_ASLI[buku.judul][i] : (b.isiBab || b.isi || buku.deskripsi || "Bab " + (i + 1) + " - " + buku.judul);
+                b.isiBab = teks;
+                b.isi = teks;
+                b.teks = teks;
+                b.konten = teks;
+                let p = Math.ceil(teks.length / 3);
+                b.halaman = [teks.slice(0, p), teks.slice(p, p * 2), teks.slice(p * 2)];
+            });
+        });
+
+        const PACKAGES_BAB = { A: 5, B: 13, C: 20, S: 27, D: 27 };
+        const PACKAGES_MENIT = { A: 120, B: 180, C: 300, S: 43200, D: 43200 };
+        let bukuAktif = 0, babAktif = 0, halamanAktif = 0;
+
+        function tampilkanBuku() {
+            let sesi = JSON.parse(localStorage.getItem('bengongSesi') || '{}');
+            let huruf = (sesi.paketHuruf || 'B').toUpperCase();
+            if (huruf === 'D') huruf = 'S';
+            const namaPaketMap = { A: 'PAKET A - 2 JAM', B: 'PAKET B - 3 JAM', C: 'PAKET C - SAMPE SHUBUH (5 JAM)', S: 'PAKET S - SAMPE SEBULAN' };
+            const namaPaket = namaPaketMap[huruf] || 'PAKET A - 2 JAM';
+            document.getElementById('infoJatahBuku').innerText = `Paket lu: ${namaPaket} • Buku kebuka: 13 / 13`;
+            document.getElementById('infoPaket').innerText = namaPaket;
+            let html = "";
+            daftarBuku.forEach((b, i) => {
+                html += `<div class="buku" onclick="bukaBuku(${i})"><b>${i + 1}. ${b.judul} - ${b.penulis}</b><br><span>${b.deskripsi}</span></div>`;
+            });
+            document.getElementById('listBuku').innerHTML = html;
+        }
+
+        window.bukaBuku = function (i) {
+            bukuAktif = i;
+            babAktif = 0;
+            const b = daftarBuku[bukuAktif];
+            document.getElementById('areaBaca').style.display = 'block';
+            document.getElementById('judulBaca').innerText = b.judul;
+            document.getElementById('penulisBaca').innerText = b.penulis;
+            tampilkanBab();
+            window.scrollTo(0, document.getElementById('areaBaca').offsetTop);
+        }
+
+        window.tutupBaca = function () {
+            document.getElementById('areaBaca').style.display = 'none';
+        }
+
+        window.pindahBab = function (i) {
+            babAktif = i;
+            tampilkanBab();
+        }
+
+        window.babBerikutnya = function () {
+            const b = daftarBuku[bukuAktif];
+            if (babAktif < b.bab.length - 1) {
+                babAktif++;
+                tampilkanBab();
+            } else {
+                alert("Udah tamat bro! Gila lu baca sampe abis 🔥");
+            }
+        }
+
+        window.babSebelumnya = function () {
+            if (babAktif > 0) {
+                babAktif--;
+                tampilkanBab();
+            }
+        }
+
+        function bukaBuku(i) {
+            bukuAktif = i; babAktif = 0; halamanAktif = 0;
+            document.getElementById('areaBaca').style.display = 'block';
+            document.getElementById('listBuku').style.display = 'none';
+            tampilkanBab();
+        }
+        function pindahBab(i) { babAktif = i; halamanAktif = 0; tampilkanBab(); }
+        function babBerikutnya() {
+            let cur = daftarBuku[bukuAktif].bab[babAktif];
+            if (halamanAktif < cur.halaman.length - 1) { halamanAktif++; }
+            else if (babAktif < 26) { babAktif++; halamanAktif = 0; }
+            else { alert("Udah tamat bro! Gila lu baca sampe abis 🔥"); return; }
+            tampilkanBab();
+        }
+        function babSebelumnya() {
+            if (halamanAktif > 0) { halamanAktif--; }
+            else if (babAktif > 0) { babAktif--; halamanAktif = daftarBuku[bukuAktif].bab[babAktif].halaman.length - 1; }
+            tampilkanBab();
+        }
+        window.babSebelumnya = window.halamanSebelumnya = babSebelumnya;
+        window.babBerikutnya = window.halamanBerikutnya = babBerikutnya;
+        window.tutupBaca = function () { document.getElementById('areaBaca').style.display = 'none'; };
+
+        function tampilkanBab() {
+            let sesi = JSON.parse(localStorage.getItem('bengongSesi') || '{}');
+            let huruf = (sesi.hurufPaket || sesi.kunci?.split('-')[2] || 'A').toUpperCase();
+            if (huruf === 'D') huruf = 'S';
+            const maxBab = sesi.maxBab || { A: 5, B: 13, C: 20, S: 27, D: 27 }[huruf] || 5;
+            if (babAktif >= maxBab) {
+                document.getElementById('judulBaca').innerText = b.judul + ' - Terkunci';
+                document.getElementById('judulBab').innerText = `🔒 Bab ${babAktif + 1} kekunci! Paket ${huruf} cuma sampe Bab ${maxBab}`;
+                document.getElementById('isiBaca').innerHTML = `Paket <b>${huruf}</b> cuma sampe Bab ${maxBab}.<br><br>Lu butuh <b>PAKET C</b> buat buka Bab ${babAktif + 1}<br><br><a href="index.html#paket" style="background:#FFD700;color:#000;padding:10px 20px;border-radius:10px;text-decoration:none;font-weight:bold">🔓 Upgrade ke Paket C</a>`;
+                document.getElementById('infoBaca').innerText = `Paket ${huruf} - Max ${maxBab}`;
+                document.getElementById('penulisBaca').innerText = b.penulis;
+                return;
+            }
+
+            const bab = b.bab[babAktif];
+            let isi = (bab.halaman && bab.halaman[halamanAktif]) ? bab.halaman[halamanAktif] : (bab.isiBab || bab.isi || b.isi).slice(0, 1200);
+
+            document.getElementById('judulBaca').innerText = b.judul;
+            document.getElementById('penulisBaca').innerText = b.penulis;
+            document.getElementById('judulBab').innerText = `${bab.judulBab || 'Bab ' + (babAktif + 1)} - Hal ${halamanAktif + 1}/${bab.halaman.length}`;
+            document.getElementById('infoBaca').innerText = `Bab ${babAktif + 1}/27 • Hal ${halamanAktif + 1}/${bab.halaman.length} • Paket ${huruf}`;
+            document.getElementById('isiBaca').innerText = isi;
+
+            let html = "";
+            b.bab.forEach((bb, i) => {
+                let lock = i >= maxBab;
+                let isActive = i === babAktif;
+                let bg = lock ? '#333' : (isActive ? '#FFD700' : '#222');
+                let color = lock ? '#888' : (isActive ? '#000' : '#ccc');
+                let border = isActive ? '2px solid #FFD700' : '1px solid #444';
+                let shadow = isActive ? '0 0 10px rgba(255,215,0,0.6)' : 'none';
+                html += `<button onclick="pindahBab(${i})" style="background:${bg};color:${color};border:${border};box-shadow:${shadow};padding:6px 11px;border-radius:8px;margin:3px;font-size:13px;font-weight:${isActive ? '900' : '600'};transform:${isActive ? 'scale(1.15)' : 'scale(1)'};transition:0.2s">${lock ? '🔒' : ''}${i + 1}</button>`;
+            });
+            document.getElementById('listBab').innerHTML = html;
+        }
+        function pindahBab(i) { babAktif = i; halamanAktif = 0; tampilkanBab(); }
+        function babBerikutnya() {
+            let cur = daftarBuku[bukuAktif].bab[babAktif];
+            console.log("HALAMAN:", halamanAktif, "dari", cur.halaman.length, "BAB:", babAktif);
+            if (halamanAktif < cur.halaman.length - 1) {
+                halamanAktif++;
+            } else if (babAktif < 26) {
+                babAktif++; halamanAktif = 0;
+            } else {
+                alert("Udah tamat bro! Gila lu baca sampe abis 🔥");
+            }
+            tampilkanBab();
+        }
+        function babSebelumnya() {
+            if (halamanAktif > 0) { halamanAktif--; }
+            else if (babAktif > 0) { babAktif--; halamanAktif = daftarBuku[bukuAktif].bab[babAktif].halaman.length - 1; }
+            tampilkanBab();
+        }
+        function tampilkanBuku() {
+            const sesi = JSON.parse(localStorage.getItem('bengongSesi') || '{}');
+            const huruf = sesi.paketHuruf || 'A';
+            const namaPaketMap = { A: 'PAKET A - PEMULA', B: 'PAKET B - DALEM', C: 'PAKET C - TENGGELEM', D: 'PAKET D - MOKSHA' };
+            const namaPaket = namaPaketMap[huruf] || 'PAKET A - PEMULA';
+
+            // INI KUNCINYA: SEMUA PAKET 13/13 BUKU KEBUKA
+            let jatah = 13;
+            document.getElementById('infoJatahBuku').innerText = `Paket lu: ${namaPaket} • Buku kebuka: 13 / 13`;
+
+            let html = "";
+            daftarBuku.forEach((b, i) => {
+                html += `<div class="buku" onclick="bukaBuku(${i})"><b>${i + 1}. ${b.judul} - ${b.penulis}</b><br><span>${b.desc}</span></div>`;
+            });
+            document.getElementById('listBuku').innerHTML = html;
+        }
+
+        function bukaBuku(i) { bukuAktif = i; babAktif = 0; halamanAktif = 0; tampilkanBab(); document.getElementById('areaBaca').style.display = 'block'; }
+
+        function tampilkanBab() {
+            const sesi = JSON.parse(localStorage.getItem('bengongSesi') || '{}');
+            const huruf = sesi.paketHuruf || 'B'; // test paket B dulu
+
+            // INI KUNCIANNYA BRO!
+            const PACKAGES_BAB = { 'A': 5, 'B': 13, 'C': 20, 'D': 27 };
+            const maxBab = PACKAGES_BAB[huruf] || 5;
+
+            const b = daftarBuku[bukuAktif];
+            const bab = b.bab[babAktif];
+            const totalHalaman = bab.halaman ? bab.halaman.length : 1;
+            const isi = bab.halaman ? bab.halaman[halamanAktif] : 'Halaman kosong';
+
+            // KALO LEWAT BATAS, KUNCI!
+            if (babAktif >= maxBab) {
+                document.getElementById('judulBaca').innerText = b.judul;
+                document.getElementById('judulBab').innerText = `🔒 Bab ${babAktif + 1} Terkunci`;
+                document.getElementById('isiBaca').innerText = `🔒 Bab ${babAktif + 1} sampai ${b.bab.length} cuma kebuka di paket yang lebih tinggi!\n\nPaket lu sekarang: PAKET ${huruf} (cuma sampe ${maxBab} bab).\n\nUpgrade ke:\n- Paket C = sampe 20 bab\n- Paket D = 27 bab (semua kebuka)!`;
+                return;
+            }
+
+            document.getElementById('judulBaca').innerText = b.judul;
+            document.getElementById('judulBab').innerText = `${bab.judul || 'Bab ' + (babAktif + 1)} - Hal ${halamanAktif + 1}/${totalHalaman}`;
+            document.getElementById('isiBaca').innerText = isi;
+        }
+
+        function halamanBerikutnya() {
+            const sesi = JSON.parse(localStorage.getItem('bengongSesi') || '{}');
+            const huruf = sesi.paketHuruf || 'B';
+            const PACKAGES_BAB = { 'A': 5, 'B': 13, 'C': 20, 'D': 27 };
+            const maxBab = PACKAGES_BAB[huruf] || 5;
+
+            if (halamanAktif < daftarBuku[bukuAktif].bab[babAktif].halaman.length - 1) {
+                halamanAktif++;
+            } else {
+                if (babAktif + 1 >= maxBab) {
+                    alert(`🔒 Bab ${maxBab + 1} terkunci! Paket ${huruf} cuma sampe ${maxBab} bab. Upgrade ke paket D biar kebuka semua!`);
+                    return;
+                }
+                babAktif++; halamanAktif = 0;
+            }
+            tampilkanBab();
+        }
+        function halamanSebelumnya() {
+            if (halamanAktif > 0) { halamanAktif--; tampilkanBab(); }
+            else { babSebelumnya(); }
+        }
+        function pindahBab(i) { babAktif = i; halamanAktif = 0; tampilkanBab(); }
+        function babBerikutnya() { if (babAktif < daftarBuku[bukuAktif].bab.length - 1) { babAktif++; halamanAktif = 0; tampilkanBab(); } else { alert("Udah tamat bro!"); } }
+        function babSebelumnya() { if (babAktif > 0) { babAktif--; halamanAktif = 0; tampilkanBab(); } }
+        function tutupBaca() { document.getElementById('areaBaca').style.display = 'none'; }
+
+        tampilkanBuku();
+
+        // TIMER SESUAI PAKET - KLIK DULU BARU JALAN - FIX PAKET A 2 JAM B 3 JAM C 5 JAM S 1 BULAN
+        let sesi = JSON.parse(localStorage.getItem('bengongSesi') || '{}');
+        let btnMulai = document.getElementById('btnMulai');
+
+        // FIX 1: AMBIL HURUF DARI paketHuruf, BUKAN paket
+        let huruf = (sesi.paketHuruf || 'A').toUpperCase();
+        if (huruf === 'D') huruf = 'S';
+
+        // FIX 2: ISI durasiMenit KALO BELUM ADA - INI YANG BIKIN NaN TADI
+        const MAP_MENIT = { A: 120, B: 180, C: 300, S: 43200, D: 43200 };
+        if (!sesi.durasiMenit) {
+            sesi.durasiMenit = MAP_MENIT[huruf] || 120;
+            localStorage.setItem('bengongSesi', JSON.stringify(sesi));
+        }
+
+        let teksPaket = "MULAI BENGONG";
+        if (huruf === 'A') teksPaket = "MULAI BENGONG - 2 Jam";
+        else if (huruf === 'B') teksPaket = "MULAI BENGONG - 3 Jam";
+        else if (huruf === 'C') teksPaket = "MULAI BENGONG - Sampe Subuh (5 Jam)";
+        else if (huruf === 'D') teksPaket = "MULAI BENGONG - 1 Bulan Full";
+        if (btnMulai) btnMulai.innerText = teksPaket;
+
+        function updateTimer() {
+            if (!sesi.sudahMulai) {
+                document.getElementById('timerBengong').innerText = "-- : -- : --";
+                return;
+            }
+            let selesai = sesi.mulai + (sesi.durasiMenit * 60 * 1000);
+            let sisa = selesai - Date.now();
+            if (sisa <= 0) {
+                alert("Waktu bengong lu habis bro!");
+                localStorage.clear();
+                window.location.href = "index.html";
+                return;
+            }
+            let jam = Math.floor(sisa / 3600000);
+            let menit = Math.floor((sisa % 3600000) / 60000);
+            let detik = Math.floor((sisa % 60000) / 1000);
+            document.getElementById('timerBengong').innerText = String(jam).padStart(2, '0') + " : " + String(menit).padStart(2, '0') + " : " + String(detik).padStart(2, '0');
+        }
+
+        if (btnMulai) {
+            btnMulai.onclick = function () {
+                if (!sesi.sudahMulai) {
+                    sesi.mulai = Date.now();
+                    sesi.sudahMulai = true;
+                    localStorage.setItem('bengongSesi', JSON.stringify(sesi));
+                    btnMulai.style.display = 'none';
+                    updateTimer();
+                }
+            }
+            if (sesi.sudahMulai) btnMulai.style.display = 'none';
+        }
+
+        setInterval(updateTimer, 1000);
+        updateTimer();
+
+        // AUTO START - LANGSUNG JALAN TANPA KLIK
+        if (!sesi.sudahMulai) {
+            sesi.sudahMulai = true;
+            sesi.mulai = Date.now();
+            localStorage.setItem('bengongSesi', JSON.stringify(sesi));
+            if (btnMulai) btnMulai.style.display = 'none';
+        }
+
+    </script>
+    <script>
+        // FIX FINAL - NO WINDOW, ANTI LONCAT
+        bukuAktif = 0, babAktif = 0, halamanAktif = 0;
+        function pindahBab(i) { babAktif = i; halamanAktif = 0; tampilkanBab(); }
+        function babBerikutnya() {
+            let cur = daftarBuku[bukuAktif].bab[babAktif];
+            if (halamanAktif < cur.halaman.length - 1) {
+                halamanAktif++;
+            } else {
+                if (babAktif < 26) { babAktif++; halamanAktif = 0; }
+            }
+            tampilkanBab();
+        }
+        function babSebelumnya() {
+            if (halamanAktif > 0) { halamanAktif--; }
+            else if (babAktif > 0) { babAktif--; halamanAktif = daftarBuku[bukuAktif].bab[babAktif].halaman.length - 1; }
+            tampilkanBab();
+        }
+        console.log("FIX UDAH KEPASANG - COBA KLIK");
+    </script>
+    <script>
+        // FIX FINAL BENERAN - TIMPA SEMUA FUNGSI YANG NUMPUK
+        (function () {
+            function getSesi() { try { return JSON.parse(localStorage.getItem('bengongSesi') || '{}'); } catch (e) { return {}; } }
+            function getHuruf() {
+                const s = getSesi();
+                // baca dua-duanya biar aman, hurufPaket yang bener, paketHuruf yang typo
+                let h = (s.hurufPaket || s.paketHuruf || '').toString().toUpperCase();
+                if (!h) {
+                    const k = s.kunci || '';
+                    if (k.includes('-A-')) h = 'A';
+                    else if (k.includes('-B-')) h = 'B';
+                    else if (k.includes('-C-')) h = 'C';
+                    else if (k.includes('-D-')) h = 'D';
+                    else h = 'A';
+                }
+                if (h === 'D') h = 'S'; // D = S (27 bab)
+                return h;
+            }
+            function getMaxBab() {
+                const s = getSesi();
+                if (s.maxBab) return s.maxBab;
+                const map = { A: 5, B: 13, C: 20, S: 27 };
+                return map[getHuruf()] || 5;
+            }
+            function isLocked(n) { return n >= getMaxBab(); } // n = index 0-based, Bab 6 = index 5
+
+            // 1. TIMPA tampilkanBab yang paling bawah
+            window.tampilkanBab = function () {
+                const huruf = getHuruf();
+                const maxBab = getMaxBab();
+                const b = daftarBuku[bukuAktif];
+                if (!b) return;
+                if (babAktif >= maxBab) {
+                    document.getElementById('judulBaca').innerText = b.judul;
+                    document.getElementById('judulBab').innerText = `🔒 Bab ${babAktif + 1} Terkunci`;
+                    document.getElementById('isiBaca').innerText = `🔒 Bab ${babAktif + 1} cuma kebuka di paket lebih tinggi!\n\nPaket lu: PAKET ${huruf} (sampe ${maxBab}).`;
+                    return;
+                }
+                const bab = b.bab[babAktif];
+                const isi = bab.halaman ? bab.halaman[halamanAktif] : bab.isi;
+                document.getElementById('judulBaca').innerText = b.judul;
+                document.getElementById('penulisBaca').innerText = b.penulis;
+                document.getElementById('judulBab').innerText = `${bab.judulBab || 'Bab ' + (babAktif + 1)} - Hal ${halamanAktif + 1}/${bab.halaman.length}`;
+                document.getElementById('infoBaca').innerText = `Bab ${babAktif + 1}/27 • Hal ${halamanAktif + 1}/${bab.halaman.length} • Paket ${huruf}`;
+                document.getElementById('isiBaca').innerText = isi;
+                let html = "";
+                b.bab.forEach((bb, i) => {
+                    let lock = i >= maxBab;
+                    let isActive = i === babAktif;
+                    let bg = lock ? '#333' : (isActive ? '#FFD700' : '#1e1e1e');
+                    let color = lock ? '#888' : (isActive ? '#000' : '#aaa');
+                    let border = isActive ? '2px solid #FFD700' : '1px solid #333';
+                    let shadow = isActive ? '0 0 12px rgba(255,215,0,0.7)' : 'none';
+                    html += `<button onclick="pindahBab(${i})" style="background:${bg};color:${color};border:${border};box-shadow:${shadow};padding:6px 11px;border-radius:8px;margin:3px;font-size:13px;font-weight:${isActive ? '900' : '600'};transform:${isActive ? 'scale(1.15)' : 'scale(1)'};transition:all 0.2s">${lock ? '🔒' : ''}${i + 1}</button>`;
+                });
+                document.getElementById('listBab').innerHTML = html;
+            };
+
+            window.babSebelumnya = window.halamanSebelumnya = function () {
+                if (halamanAktif > 0) halamanAktif--;
+                else if (babAktif > 0) { babAktif--; halamanAktif = daftarBuku[bukuAktif].bab[babAktif].halaman.length - 1; }
+                window.tampilkanBab();
+            };
+
+            // 4. Benerin juga info paket yang masih pake paketHuruf || 'B'
+            window.tampilkanBuku = function () {
+                const huruf = getHuruf();
+                const namaMap = { A: 'PAKET A - PEMULA', B: 'PAKET B - DALEM', C: 'PAKET C - TENGGELEM', S: 'PAKET D - MOKSHA' };
+                document.getElementById('infoJatahBuku').innerText = `Paket lu: ${namaMap[huruf]} • Buku kebuka: 13 / 13 • Bab kebuka sampe Bab ${getMaxBab()}`;
+                document.getElementById('infoPaket').innerText = namaMap[huruf];
+                let html = "";
+                daftarBuku.forEach((b, i) => {
+                    html += `<div class="buku" onclick="bukaBuku(${i})"><b>${i + 1}. ${b.judul} - ${b.penulis}</b><br><span>${b.deskripsi}</span></div>`;
+                });
+                document.getElementById('listBuku').innerHTML = html;
+            };
+
+            console.log('FIX FINAL KE PASANG - Huruf:', getHuruf(), 'MaxBab:', getMaxBab());
+            window.tampilkanBuku();
+            window.tampilkanBab();
+        })();
+    </script>
+    <!-- POTONG 2 : JEMBATAN KE SUPABASE -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  const SUPABASE_URL = "https://bieokcgztfhbybkdegmz.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_YLnhe-uvD15QyNnvVSYxTA_io7W-b2-";
+  const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+  async function simpanSuratKeSupabase(dataSurat) {
+    const { data, error } = await supabaseClient
+      .from('surat')
+      .insert([{
+        isi_surats: dataSurat.isi,
+        durasi_hari: dataSurat.durasi,
+        harga: dataSurat.harga,
+        pin_segel: dataSurat.pin,
+        tanggal_bangun: dataSurat.tanggalBangun,
+        status_bayar: 'MENUNGGU'
+      }]);
+    if (error) {
+      console.log("GAGAL SIMPAN:", error);
+      return false;
+    }
+    console.log("BERHASIL SIMPAN:", data);
+    return true;
+  }
+  async function segelDanSimpan() {
+  const isi = document.getElementById('isiSurat')?.value.trim();
+  const durasiRaw = document.getElementById('durasiSurat')?.value || "7|0";
+  const pin = document.getElementById('pinSurat')?.value.trim();
+
+  // durasiRaw formatnya "7|0" -> pecah jadi hari dan harga
+  const parts = durasiRaw.split("|");
+  const durasi = parseInt(parts[0]) || 7;
+  const harga = parseInt(parts[1]) || 0;
+
+  // Hitung tanggal bangun = hari ini + durasi hari
+  const tanggalBangun = new Date(Date.now() + durasi * 24 * 60 * 60 * 1000).toISOString();
+
+  if (!isi || !pin) {
+    alert("Isi surat sama PIN belum diisi bro!");
+    return;
+  }
+
+  const ok = await simpanSuratKeSupabase({
+    isi: isi,
+    durasi: durasi,
+    harga: harga,
+    pin: pin,
+    tanggalBangun: tanggalBangun
+  });
+
+  if (ok) {
+    if(harga > 0){
+      // POTONG 5 - KALO BAYAR, MUNCULIN KOTAK BAYAR
+      document.getElementById('boxBayar').style.display = 'block';
+      document.getElementById('teksNominalBayar').innerText = "Nominal: Rp " + harga.toLocaleString('id-ID') + " - PIN Surat: " + pin;
+      const pesanWA = encodeURIComponent("Halo Admin Bengong.id! Gue udah transfer Rp " + harga.toLocaleString('id-ID') + " buat surat PIN: " + pin + ". Tolong di-ACC ya biar ke-segel!");
+      document.getElementById('btnKonfirmasiWA').href = "https://wa.me/6282125431779?text=" + pesanWA;
+      document.getElementById('boxBayar').scrollIntoView({behavior:'smooth'});
+    } else {
+      alert("BERHASIL! Surat GRATIS udah kesegel!");
+    }
+    document.getElementById('isiSurat').value = "";
+    document.getElementById('pinSurat').value = "";
+    document.getElementById('isiSurat').value = "";
+    document.getElementById('pinSurat').value = "";
+  } else {
+    alert("Gagal simpan, cek console / Supabase lo.");
+  }
+}
+async function bukaSurat(){
+  const pin = document.getElementById('pinBuka')?.value.trim();
+  const box = document.getElementById('hasilBuka');
+  if(!pin){ alert("Isi PIN dulu bro!"); return; }
+  box.innerText = "Lagi nyari surat lo...";
+  const { data, error } = await supabaseClient.from('surat').select('*').eq('pin_segel', pin).order('created_at', {ascending:false}).limit(1).maybeSingle();
+  if(error || !data){ box.innerText = "❌ Surat gak ketemu. PIN salah / surat belum ke-save."; return; }
+  // POTONG 5 - CEK BAYAR DULU
+if(data.harga > 0 && data.status_bayar !== 'LUNAS'){
+  box.innerHTML = "💰 <b>BELUM LUNAS BRO</b><br>Surat ini harganya <b>Rp " + data.harga.toLocaleString('id-ID') + "</b><br>Status: <b>" + (data.status_bayar || 'MENUNGGU') + "</b><br><br>Transfer dulu, terus chat admin biar di-ACC. Baru bisa kebuka.";
+  return;
+}
+  const tglBangun = new Date(data.tanggal_bangun);
+  const sekarang = new Date();
+  if(sekarang < tglBangun){
+    const sisaMs = tglBangun - sekarang;
+    const sisaHari = Math.ceil(sisaMs / (1000*60*60*24));
+    box.innerHTML = "😴 <b>SURAT MASIH TIDUR</b><br>Bangun tanggal: <b>" + tglBangun.toLocaleDateString('id-ID', {day:'numeric', month:'long', year:'numeric'}) + "</b><br>Sisa: <b>" + sisaHari + " hari lagi</b><br><br>Sabar bro, jangan dibangunin paksa.";
+    return;
+}
+  // UDAH BANGUN - TAMPILIN ISI
+  box.innerHTML = "⏰ <b>SURAT UDAH BANGUN!</b><br><br>" + "<div style='background:#111;border:1px solid #FFD700;border-radius:10px;padding:14px;'>" + (data.isi_surats || data.isi_surat || '(Isi kosong)') + "</div>";
+}
+function salinDana(){
+  navigator.clipboard.writeText("082125431779").then(()=>{ alert("Nomor DANA ke-salin bro!"); });
+}
+</script>
+<script>
+function logoutBengong(){
+  // Kunci lagi PIN nya, biar besok wajib PIN
+  sessionStorage.removeItem('pinTerbuka');
+  sessionStorage.removeItem('baruPertamaKali');
+  // Balikin ke index, tapi sesi kunci nya jangan dihapus biar gak usah beli lagi
+  // Kalo lu mau bener-bener keluar total, ganti 2 baris bawah jadi localStorage.clear();
+  window.location.href = 'index.html';
+}
+</script>
+</body>
+
+</html>
