@@ -272,8 +272,7 @@
             <p id="infoMusik" style="color:#FFD700;font-size:13px"></p>
             <div class="musik"><button onclick="playMusik('hujan')">🌧️ Hujan</button><button
                     onclick="playMusik('lofi')">🎹 Lo-Fi</button><button onclick="playMusik('hening')">🌙
-                    Hening</button><button onclick="stopMusik()">⏹️ Stop</button></div><audio id="player" loop
-                style="display:none"></audio>
+                    Hening</button><button onclick="stopMusik()">⏹️ Stop</button><audio id="player" loop playsinline preload="auto" style="display:none"></audio>
             <p id="musikInfo" style="color:#FFD700;font-size:13px"></p>
         </div>
         <div class="card">
@@ -426,81 +425,38 @@
                 document.getElementById('countBakar').innerText = 'Kamu udah bakar ' + c + ' beban.';
             }, 1200);
         }
-        // MUSIK SESUAI PAKET - A cuma Hujan+Stop, B/C/D bebas
-        let audioCtx = null;
-let hujanNode = null;
-let lofiTimer = null;
+       // MUSIK FIX IPHONE - Pake MP3 beneran, bukan AudioContext
+const MUSIK_URL = {
+  hujan: 'https://cdn.pixabay.com/audio/2022/03/10/audio_2c8c7b3b2e.mp3',
+  lofi: 'https://cdn.pixabay.com/audio/2022/10/25/audio_1c3b2a2b3e.mp3'
+};
 
 function stopMusik() {
-  if (hujanNode) { try { hujanNode.stop(); } catch(e){} hujanNode = null; }
-  if (lofiTimer) { clearInterval(lofiTimer); lofiTimer = null; }
-  // BARIS INI YANG DIHAPUS, JANGAN DI-BALIKIN:
-  // if (audioCtx) { audioCtx.close(); audioCtx = null; }
-  let p = document.getElementById('audioPlayer');
-  if (p) { p.pause(); p.src = ""; }
+  const p = document.getElementById('player');
+  if (p) { p.pause(); p.currentTime = 0; p.removeAttribute('src'); p.load(); }
+  const info = document.getElementById('musikInfo');
+  if (info) info.innerText = 'Musik berhenti';
 }
 
-function playMusik(jenis) {
+async function playMusik(jenis) {
   stopMusik();
   if (jenis === 'hening' || jenis === 'stop') return;
-
-  audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-  
-  // INI KUNCI BUAT IPHONE
-  if (audioCtx.state === 'suspended') {
-    audioCtx.resume();
-  }
-
-  // === HUJAN - Suara hujan asli dari kode ===
-  if (jenis === 'hujan') {
-    let bufferSize = audioCtx.sampleRate * 2;
-    let buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
-    let data = buffer.getChannelData(0);
-    for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
-    
-    let noise = audioCtx.createBufferSource();
-    noise.buffer = buffer;
-    noise.loop = true;
-    
-    let filter = audioCtx.createBiquadFilter();
-    filter.type = 'bandpass';
-    filter.frequency.value = 1200;
-    filter.Q.value = 0.5;
-    
-    let gain = audioCtx.createGain();
-    gain.gain.value = 0.25;
-    
-    noise.connect(filter);
-    filter.connect(gain);
-    gain.connect(audioCtx.destination);
-    noise.start();
-    hujanNode = noise;
-  }
-
-  // === LO-FI - Chord mellow buatan sendiri ===
-  if (jenis === 'lofi') {
-    // Chord Am - F - C - G, pelan dan bengong
-    let chords = [[57, 60, 64], [53, 57, 60], [48, 55, 60], [55, 59, 62]];
-    let idx = 0;
-    function mainChord() {
-      let chord = chords[idx % chords.length];
-      idx++;
-      chord.forEach((midi, i) => {
-        let osc = audioCtx.createOscillator();
-        osc.type = 'sine';
-        osc.frequency.value = 440 * Math.pow(2, (midi - 69) / 12);
-        let g = audioCtx.createGain();
-        g.gain.setValueAtTime(0, audioCtx.currentTime);
-        g.gain.linearRampToValueAtTime(0.12, audioCtx.currentTime + 0.1);
-        g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 3.5);
-        osc.connect(g); g.connect(audioCtx.destination);
-        osc.start(); osc.stop(audioCtx.currentTime + 3.6);
-      });
-    }
-    mainChord();
-    lofiTimer = setInterval(mainChord, 4000);
+  const p = document.getElementById('player');
+  if (!p) return;
+  p.src = MUSIK_URL[jenis];
+  p.loop = true;
+  p.playsInline = true;
+  p.volume = 1;
+  const info = document.getElementById('musikInfo');
+  if (info) info.innerText = jenis === 'hujan' ? 'Lagi main: 🌧️ Hujan' : 'Lagi main: 🎹 Lo-Fi';
+  try {
+    await p.play();
+  } catch(e) {
+    if (info) info.innerText = 'Klik sekali lagi bro, iPhone nge-block tadi';
   }
 }
+window.playMusik = playMusik;
+window.stopMusik = stopMusik;
         document.getElementById('countBakar').innerText = 'Kamu udah bakar ' + (localStorage.getItem('bakarCount') || '0') + ' beban.';
 
         (function () {
