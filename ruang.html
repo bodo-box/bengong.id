@@ -427,10 +427,9 @@
         }
        // MUSIK FIX IPHONE - Pake MP3 beneran, bukan AudioContext
 const MUSIK_URL = {
-  hujan: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-9.mp3',
-  lofi: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3'
+  hujan: 'https://upload.wikimedia.org/wikipedia/commons/transcoded/a/ab/Rain_thunder_and_birds.ogg/Rain_thunder_and_birds.ogg.mp3',
+  lofi: 'lofi.mp3' // dari Pixabay - Lofi Chill DELOSound
 };
-
 function stopMusik() {
   const p = document.getElementById('player');
   if (p) { p.pause(); p.currentTime = 0; p.removeAttribute('src'); p.load(); }
