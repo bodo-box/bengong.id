@@ -1,28 +1,29 @@
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
-<script>
-  // KUNCI PINTU - TERIMA bengongSesi ATAU bengong_kunci LAMA
-  try {
-    let s = null;
-    try { s = JSON.parse(localStorage.getItem('bengongSesi')); } catch(e){}
-    let kunci = (s && s.kunci) || localStorage.getItem('bengong_kunci') || localStorage.getItem('kodeBengong') || '';
-    if (!kunci || kunci.indexOf('BNG-') === -1) {
-      location.replace('index.html');
-    } else {
-      if (!s || !s.kunci) {
-        let huruf = kunci.indexOf('-B-') !== -1 ? 'B' : kunci.indexOf('-C-') !== -1 ? 'C' : kunci.indexOf('-D-') !== -1 ? 'D' : 'A';
-        localStorage.setItem('bengongSesi', JSON.stringify({
-          kunci: kunci, paket: huruf, paketHuruf: huruf, hurufPaket: huruf,
-          durasiMenit: huruf==='A'?120:huruf==='B'?180:huruf==='C'?300:43200,
-          maxBab: huruf==='A'?5:huruf==='B'?13:huruf==='C'?20:27,
-          musikBoleh: huruf==='A'?["hujan","stop"]:["hujan","lofi","hening","stop"]
-        }));
-      }
-    }
-  } catch(e) { location.replace('index.html'); }
-</script>
-<meta charset="UTF-8">
+    <script>
+        // KUNCI PINTU - TERIMA bengongSesi ATAU bengong_kunci LAMA
+        try {
+            let s = null;
+            try { s = JSON.parse(localStorage.getItem('bengongSesi')); } catch (e) { }
+            let kunci = (s && s.kunci) || localStorage.getItem('bengong_kunci') || localStorage.getItem('kodeBengong') || '';
+            if (!kunci || kunci.indexOf('BNG-') === -1) {
+                location.replace('index.html');
+            } else {
+                if (!s || !s.kunci) {
+                    let huruf = kunci.indexOf('-B-') !== -1 ? 'B' : kunci.indexOf('-C-') !== -1 ? 'C' : kunci.indexOf('-D-') !== -1 ? 'D' : 'A';
+                    localStorage.setItem('bengongSesi', JSON.stringify({
+                        kunci: kunci, paket: huruf, paketHuruf: huruf, hurufPaket: huruf,
+                        durasiMenit: huruf === 'A' ? 120 : huruf === 'B' ? 180 : huruf === 'C' ? 300 : 43200,
+                        maxBab: huruf === 'A' ? 5 : huruf === 'B' ? 13 : huruf === 'C' ? 20 : 27,
+                        musikBoleh: huruf === 'A' ? ["hujan", "stop"] : ["hujan", "lofi", "hening", "stop"]
+                    }));
+                }
+            }
+        } catch (e) { location.replace('index.html'); }
+    </script>
+    <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Kamar Saya - Bengong.id</title>
     <style>
@@ -114,57 +115,63 @@
 </head>
 
 <body>
-  <!-- GATE PIN - CUMA BUAT PAKET D -->
-<div id="pinGate" style="display:none;position:fixed;inset:0;background:#0a0a0a;z-index:99999;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;text-align:center;">
-  <div style="font-size:22px;font-weight:900;">PAKET D - RUANG EKSKLUSIF</div>
-  <div style="color:#aaa;font-size:13px;">Masukkan PIN kamu untuk masuk</div>
-  <input id="pinInput" inputmode="numeric" placeholder="PIN 4 digit" style="padding:13px;font-size:20px;text-align:center;border-radius:12px;border:1px solid #333;background:#222;color:#fff;width:220px;">
-  <button onclick="cekPinRuang()" style="padding:13px 24px;background:#FFD700;color:#000;font-weight:900;border-radius:12px;">BUKA PAKET D</button>
-  <div id="pinError" style="color:#ff5252;font-size:13px;"></div>
-</div>
+    <!-- GATE PIN - CUMA BUAT PAKET D -->
+    <div id="pinGate"
+        style="display:none;position:fixed;inset:0;background:#0a0a0a;z-index:99999;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;text-align:center;">
+        <div style="font-size:22px;font-weight:900;">PAKET D - RUANG EKSKLUSIF</div>
+        <div style="color:#aaa;font-size:13px;">Masukkan PIN kamu untuk masuk</div>
+        <input id="pinInput" inputmode="numeric" placeholder="PIN 4 digit"
+            style="padding:13px;font-size:20px;text-align:center;border-radius:12px;border:1px solid #333;background:#222;color:#fff;width:220px;">
+        <button onclick="cekPinRuang()"
+            style="padding:13px 24px;background:#FFD700;color:#000;font-weight:900;border-radius:12px;">BUKA PAKET
+            D</button>
+        <div id="pinError" style="color:#ff5252;font-size:13px;"></div>
+    </div>
 
-<div id="pinInfo" style="display:none;background:#FFD700;color:#000;padding:12px;text-align:center;font-weight:900;font-size:16px;">PIN KAMU: <span id="tampilPin"></span> - Simpan! Besok masuk pake PIN ini.</div>
+    <div id="pinInfo"
+        style="display:none;background:#FFD700;color:#000;padding:12px;text-align:center;font-weight:900;font-size:16px;">
+        PIN KAMU: <span id="tampilPin"></span> - Simpan! Besok masuk pake PIN ini.</div>
 
-<script>
-(function(){
-  let s = JSON.parse(localStorage.getItem('bengongSesi') || '{}');
-  let huruf = (s.hurufPaket || s.paketHuruf || '').toUpperCase();
-  if(!huruf && s.kunci){
-    if(s.kunci.includes('-D-')) huruf='D';
-    else if(s.kunci.includes('-C-')) huruf='C';
-    else if(s.kunci.includes('-B-')) huruf='B';
-    else huruf='A';
-  }
-  // Bukan Paket D = gak usah PIN, langsung masuk
-  if(huruf !== 'D') return;
+    <script>
+        (function () {
+            let s = JSON.parse(localStorage.getItem('bengongSesi') || '{}');
+            let huruf = (s.hurufPaket || s.paketHuruf || '').toUpperCase();
+            if (!huruf && s.kunci) {
+                if (s.kunci.includes('-D-')) huruf = 'D';
+                else if (s.kunci.includes('-C-')) huruf = 'C';
+                else if (s.kunci.includes('-B-')) huruf = 'B';
+                else huruf = 'A';
+            }
+            // Bukan Paket D = gak usah PIN, langsung masuk
+            if (huruf !== 'D') return;
 
-  if(!s.pin && s.kunci){ s.pin = s.kunci.slice(-4); localStorage.setItem('bengongSesi', JSON.stringify(s)); }
+            if (!s.pin && s.kunci) { s.pin = s.kunci.slice(-4); localStorage.setItem('bengongSesi', JSON.stringify(s)); }
 
-  // Pertama kali abis beli kunci
-  if(sessionStorage.getItem('baruPertamaKali') === '1'){
-    document.getElementById('tampilPin').textContent = s.pin;
-    document.getElementById('pinInfo').style.display = 'block';
-    sessionStorage.removeItem('baruPertamaKali');
-    sessionStorage.setItem('pinTerbuka','1');
-    return;
-  }
-  // Udah buka PIN di sesi ini
-  if(sessionStorage.getItem('pinTerbuka') === '1') return;
+            // Pertama kali abis beli kunci
+            if (sessionStorage.getItem('baruPertamaKali') === '1') {
+                document.getElementById('tampilPin').textContent = s.pin;
+                document.getElementById('pinInfo').style.display = 'block';
+                sessionStorage.removeItem('baruPertamaKali');
+                sessionStorage.setItem('pinTerbuka', '1');
+                return;
+            }
+            // Udah buka PIN di sesi ini
+            if (sessionStorage.getItem('pinTerbuka') === '1') return;
 
-  // Seterusnya = wajib PIN
-  let gate = document.getElementById('pinGate');
-  gate.style.display = 'flex';
-  window.cekPinRuang = function(){
-    let input = document.getElementById('pinInput').value.trim();
-    if(input === s.pin){
-      gate.style.display = 'none';
-      sessionStorage.setItem('pinTerbuka','1');
-    } else {
-      document.getElementById('pinError').textContent = 'PIN salah bro!';
-    }
-  };
-})();
-</script>
+            // Seterusnya = wajib PIN
+            let gate = document.getElementById('pinGate');
+            gate.style.display = 'flex';
+            window.cekPinRuang = function () {
+                let input = document.getElementById('pinInput').value.trim();
+                if (input === s.pin) {
+                    gate.style.display = 'none';
+                    sessionStorage.setItem('pinTerbuka', '1');
+                } else {
+                    document.getElementById('pinError').textContent = 'PIN salah bro!';
+                }
+            };
+        })();
+    </script>
     <div class="box">
         <div class="card">
             <h2 id="sapaan">Kamar Saya</h2>
@@ -188,92 +195,102 @@
             <p id="countBakar" style="color:#888;font-size:12px"></p>
         </div>
         <!-- ===== POTONG 1 - SURAT BUAT DIRI SENDIRI - MULAI ===== -->
-<div style="background: #1a1a1a; border-radius: 16px; padding: 20px; margin-top: 16px; border: 1px solid #333;">
-  <h2 style="font-size: 18px; font-weight: bold; margin-bottom: 4px;">
-    ✉️ Surat Buat Diri Sendiri
-  </h2>
-  <p style="font-size: 13px; color: #aaa; margin-bottom: 14px;">
-    Titip surat ke diri lo di masa depan. Sekali disegel, gak bisa dibuka sebelum waktunya.
-  </p>
+        <div style="background: #1a1a1a; border-radius: 16px; padding: 20px; margin-top: 16px; border: 1px solid #333;">
+            <h2 style="font-size: 18px; font-weight: bold; margin-bottom: 4px;">
+                ✉️ Surat Buat Diri Sendiri
+            </h2>
+            <p style="font-size: 13px; color: #aaa; margin-bottom: 14px;">
+                Titip surat ke diri lo di masa depan. Sekali disegel, gak bisa dibuka sebelum waktunya.
+            </p>
 
-  <textarea
-    id="isiSurat"
-    placeholder="Tulis surat buat diri lo di masa depan..."
-    rows="5"
-    style="width: 100%; background: #111; color: #fff; border: 1px solid #333; border-radius: 10px; padding: 12px; font-size: 14px; outline: none;"
-  ></textarea>
+            <textarea id="isiSurat" placeholder="Tulis surat buat diri lo di masa depan..." rows="5"
+                style="width: 100%; background: #111; color: #fff; border: 1px solid #333; border-radius: 10px; padding: 12px; font-size: 14px; outline: none;"></textarea>
 
-  <label style="font-size: 13px; color: #aaa; display: block; margin-top: 14px; margin-bottom: 6px;">Pilih Durasi Tidur:</label>
-  <select
-    id="durasiSurat"
-    style="width: 100%; background: #111; color: #fff; border: 1px solid #333; border-radius: 10px; padding: 12px; font-size: 14px;"
-  >
-    <option value="7|0">1 Minggu - GRATIS</option>
-    <option value="30|5000">1 Bulan - Rp 5.000</option>
-    <option value="180|15000">6 Bulan - Rp 15.000</option>
-    <option value="365|25000">1 Tahun - Rp 25.000</option>
-  </select>
+            <label style="font-size: 13px; color: #aaa; display: block; margin-top: 14px; margin-bottom: 6px;">Pilih
+                Durasi Tidur:</label>
+            <select id="durasiSurat"
+                style="width: 100%; background: #111; color: #fff; border: 1px solid #333; border-radius: 10px; padding: 12px; font-size: 14px;">
+                <option value="7|0">1 Minggu - GRATIS</option>
+                <option value="30|5000">1 Bulan - Rp 5.000</option>
+                <option value="180|15000">6 Bulan - Rp 15.000</option>
+                <option value="365|25000">1 Tahun - Rp 25.000</option>
+            </select>
 
-  <div id="statusBayarSurat" style="font-size: 13px; margin-top: 10px; color: #FFC107; display: none;">
-    Status Bayar: MENUNGGU PEMBAYARAN
-  </div>
+            <div id="statusBayarSurat" style="font-size: 13px; margin-top: 10px; color: #FFC107; display: none;">
+                Status Bayar: MENUNGGU PEMBAYARAN
+            </div>
 
-  <label style="font-size: 13px; color: #aaa; display: block; margin-top: 14px; margin-bottom: 6px;">Bikin PIN Segel (4-6 Digit):</label>
-  <input
-    id="pinSurat"
-    type="password"
-    inputmode="numeric"
-    maxlength="6"
-    placeholder="Contoh: 123456"
-    style="width: 100%; background: #111; color: #fff; border: 1px solid #333; border-radius: 10px; padding: 12px; font-size: 14px; letter-spacing: 4px;"
-  />
-  <p style="font-size: 11px; color: #777; margin-top: 4px;">
-    Segel = Gemboknya, PIN = Kuncinya. Jangan sampe lupa.
-  </p>
+            <label style="font-size: 13px; color: #aaa; display: block; margin-top: 14px; margin-bottom: 6px;">Bikin PIN
+                Segel (4-6 Digit):</label>
+            <input id="pinSurat" type="password" inputmode="numeric" maxlength="6" placeholder="Contoh: 123456"
+                style="width: 100%; background: #111; color: #fff; border: 1px solid #333; border-radius: 10px; padding: 12px; font-size: 14px; letter-spacing: 4px;" />
+            <p style="font-size: 11px; color: #777; margin-top: 4px;">
+                Segel = Gemboknya, PIN = Kuncinya. Jangan sampe lupa.
+            </p>
 
-  <button
-    id="btnSegelSurat"
-    onclick="segelDanSimpan()"
-    style="width: 100%; background: #FF6B00; color: #fff; border: none; border-radius: 10px; padding: 14px; font-size: 15px; font-weight: bold; margin-top: 14px; cursor: pointer;"
-  >
-    🔒 SEGEL SURAT
-  </button>
+            <button id="btnSegelSurat" onclick="segelDanSimpan()"
+                style="width: 100%; background: #FF6B00; color: #fff; border: none; border-radius: 10px; padding: 14px; font-size: 15px; font-weight: bold; margin-top: 14px; cursor: pointer;">
+                🔒 SEGEL SURAT
+            </button>
 
-  <p style="font-size: 11px; color: #777; text-align: center; margin-top: 8px;">
-    Setelah disegel, surat terkunci total sampai tanggal bangun.
-  </p>
-</div>
-<!-- ===== POTONG 1 - SELESAI ===== -->
- <!-- ===== POTONG 5 - KOTAK BAYAR - MULAI ===== -->
-<div id="boxBayar" style="display:none;background:#1a1a1a;border:2px solid #FFD700;border-radius:16px;padding:20px;margin-top:16px;text-align:center;">
-  <h2 style="font-size:18px;">💰 Bayar Dulu Biar Ke-segel</h2>
-  <p id="teksNominalBayar" style="font-size:15px;color:#FFD700;font-weight:bold;"></p>
-  <p style="font-size:13px;color:#aaa;">Scan QRIS ini dari DANA / OVO / GoPay / m-Banking:</p>
-  <img src="qris.jpeg" style="width:220px;max-width:100%;border-radius:12px;background:#fff;padding:8px;" />
-  <p style="font-size:13px;color:#aaa;margin-top:12px;">Atau transfer DANA ke:</p>
-  <p style="font-size:20px;font-weight:900;letter-spacing:1px;">0821-2543-1779</p>
-  <button onclick="salinDana()" style="background:#333;color:#fff;border:none;border-radius:10px;padding:10px 16px;cursor:pointer;">📋 Salin Nomor DANA</button>
-  <p style="font-size:12px;color:#888;margin-top:12px;">Abis transfer, klik tombol bawah biar admin nge-cek:</p>
-  <a id="btnKonfirmasiWA" href="#" target="_blank" style="display:block;background:#25D366;color:#fff;text-decoration:none;border-radius:10px;padding:14px;font-size:15px;font-weight:bold;">📲 KONFIRMASI KE ADMIN VIA WA</a>
-  <p style="font-size:11px;color:#777;margin-top:8px;">Surat lo udah ke-save status MENUNGGU. Bakal bisa dibuka setelah admin klik LUNAS.</p>
-</div>
-<!-- ===== POTONG 5 - SELESAI ===== -->
- <!-- ===== POTONG 4 - BUKA SURAT - MULAI ===== -->
-<div style="background:#1a1a1a;border-radius:16px;padding:20px;margin-top:16px;border:1px solid #333;">
-  <h2 style="font-size:18px;">📬 Buka Surat Lo</h2>
-  <p style="font-size:13px;color:#aaa;">Masukin PIN segel yang dulu lo bikin pas nyegel surat.</p>
-  <input id="pinBuka" type="password" inputmode="numeric" placeholder="PIN Segel (misal: 123456)" style="width:100%;background:#111;color:#fff;border:1px solid #333;border-radius:10px;padding:12px;font-size:14px;letter-spacing:4px;" />
-  <button onclick="bukaSurat()" style="width:100%;background:#FFD700;color:#000;border:none;border-radius:10px;padding:14px;font-size:15px;font-weight:bold;margin-top:12px;cursor:pointer;">🔓 CEK & BUKA SURAT</button>
-  <div id="hasilBuka" style="margin-top:14px;font-size:14px;line-height:1.6;white-space:pre-line;"></div>
-</div>
-<!-- ===== POTONG 4 - SELESAI ===== -->
+            <p style="font-size: 11px; color: #777; text-align: center; margin-top: 8px;">
+                Setelah disegel, surat terkunci total sampai tanggal bangun.
+            </p>
+        </div>
+        <!-- ===== POTONG 1 - SELESAI ===== -->
+        <!-- ===== POTONG 5 - KOTAK BAYAR - MULAI ===== -->
+        <div id="boxBayar"
+            style="display:none;background:#1a1a1a;border:2px solid #FFD700;border-radius:16px;padding:20px;margin-top:16px;text-align:center;">
+            <h2 style="font-size:18px;">💰 Bayar Dulu Biar Ke-segel</h2>
+            <p id="teksNominalBayar" style="font-size:15px;color:#FFD700;font-weight:bold;"></p>
+            <p style="font-size:13px;color:#aaa;">Scan QRIS ini dari DANA / OVO / GoPay / m-Banking:</p>
+            <img src="qris.jpeg" style="width:220px;max-width:100%;border-radius:12px;background:#fff;padding:8px;" />
+            <p style="font-size:13px;color:#aaa;margin-top:12px;">Atau transfer DANA ke:</p>
+            <p style="font-size:20px;font-weight:900;letter-spacing:1px;">0821-2543-1779</p>
+            <button onclick="salinDana()"
+                style="background:#333;color:#fff;border:none;border-radius:10px;padding:10px 16px;cursor:pointer;">📋
+                Salin Nomor DANA</button>
+            <p style="font-size:12px;color:#888;margin-top:12px;">Abis transfer, klik tombol bawah biar admin nge-cek:
+            </p>
+            <a id="btnKonfirmasiWA" href="#" target="_blank"
+                style="display:block;background:#25D366;color:#fff;text-decoration:none;border-radius:10px;padding:14px;font-size:15px;font-weight:bold;">📲
+                KONFIRMASI KE ADMIN VIA WA</a>
+            <p style="font-size:11px;color:#777;margin-top:8px;">Surat lo udah ke-save status MENUNGGU. Bakal bisa
+                dibuka setelah admin klik LUNAS.</p>
+        </div>
+        <!-- ===== POTONG 5 - SELESAI ===== -->
+        <!-- ===== POTONG 4 - BUKA SURAT - MULAI ===== -->
+        <div style="background:#1a1a1a;border-radius:16px;padding:20px;margin-top:16px;border:1px solid #333;">
+            <h2 style="font-size:18px;">📬 Buka Surat Lo</h2>
+            <p style="font-size:13px;color:#aaa;">Masukin PIN segel yang dulu lo bikin pas nyegel surat.</p>
+            <input id="pinBuka" type="password" inputmode="numeric" placeholder="PIN Segel (misal: 123456)"
+                style="width:100%;background:#111;color:#fff;border:1px solid #333;border-radius:10px;padding:12px;font-size:14px;letter-spacing:4px;" />
+            <button onclick="bukaSurat()"
+                style="width:100%;background:#FFD700;color:#000;border:none;border-radius:10px;padding:14px;font-size:15px;font-weight:bold;margin-top:12px;cursor:pointer;">🔓
+                CEK & BUKA SURAT</button>
+            <div id="hasilBuka" style="margin-top:14px;font-size:14px;line-height:1.6;white-space:pre-line;"></div>
+        </div>
+        <!-- ===== POTONG 4 - SELESAI ===== -->
         <div class="card">
             <h3>🎧 Musik Bengong</h3>
             <p id="infoMusik" style="color:#FFD700;font-size:13px"></p>
             <div class="musik"><button onclick="playMusik('hujan')">🌧️ Hujan</button><button
                     onclick="playMusik('lofi')">🎹 Lo-Fi</button><button onclick="playMusik('hening')">🌙
-                    Hening</button><button onclick="stopMusik()">⏹️ Stop</button><audio id="player" loop playsinline preload="auto" style="display:none"></audio>
+                    Hening</button><button onclick="stopMusik()">⏹️ Stop</button></div><audio id="player" loop
+                style="display:none"></audio>
             <p id="musikInfo" style="color:#FFD700;font-size:13px"></p>
+            <!-- JEMBATAN YOUTUBE MUSIC - BENGONG.ID -->
+            <div style="margin-top:14px; padding:14px; border:1px dashed #444; border-radius:12px; text-align:center;">
+                <p style="font-size:12px; color:#aaa; margin:0 0 8px;">Mau pake lagu lu sendiri?</p>
+                <a id="ytMusicBtn" href="https://music.youtube.com/search?q=lofi+chill" target="_blank" rel="noopener"
+                    style="display:inline-block; padding:11px 18px; background:#FF0000; color:#fff; border-radius:999px; text-decoration:none; font-weight:800; font-size:14px;">
+                    ▶ Buka di YouTube Music
+                </a>
+                <p id="ytMusicDesc" style="font-size:11px; color:#888; margin:8px 0 0;">Lagu lofi chill di YouTube Music
+                </p>
+                <p style="font-size:10px; color:#666; margin:4px 0 0;">Musik diputar di aplikasi YouTube Music, bukan di
+                    BENGONG.ID</p>
+            </div>
         </div>
         <div class="card">
             <h3>📚 Buku Bengong</h3>
@@ -425,37 +442,81 @@
                 document.getElementById('countBakar').innerText = 'Kamu udah bakar ' + c + ' beban.';
             }, 1200);
         }
-       // MUSIK FIX IPHONE - Pake MP3 beneran, bukan AudioContext
-const MUSIK_URL = {
-  hujan: 'https://upload.wikimedia.org/wikipedia/commons/transcoded/a/ab/Rain_thunder_and_birds.ogg/Rain_thunder_and_birds.ogg.mp3',
-  lofi: 'lofi.mp3' // dari Pixabay - Lofi Chill DELOSound
-};
-function stopMusik() {
-  const p = document.getElementById('player');
-  if (p) { p.pause(); p.currentTime = 0; p.removeAttribute('src'); p.load(); }
-  const info = document.getElementById('musikInfo');
-  if (info) info.innerText = 'Musik berhenti';
-}
+        // MUSIK SESUAI PAKET - A cuma Hujan+Stop, B/C/D bebas
+        let audioCtx = null;
+        let hujanNode = null;
+        let lofiTimer = null;
 
-async function playMusik(jenis) {
-  stopMusik();
-  if (jenis === 'hening' || jenis === 'stop') return;
-  const p = document.getElementById('player');
-  if (!p) return;
-  p.src = MUSIK_URL[jenis];
-  p.loop = true;
-  p.playsInline = true;
-  p.volume = 1;
-  const info = document.getElementById('musikInfo');
-  if (info) info.innerText = jenis === 'hujan' ? 'Lagi main: 🌧️ Hujan' : 'Lagi main: 🎹 Lo-Fi';
-  try {
-    await p.play();
-  } catch(e) {
-    if (info) info.innerText = 'Klik sekali lagi bro, iPhone nge-block tadi';
-  }
-}
-window.playMusik = playMusik;
-window.stopMusik = stopMusik;
+        function stopMusik() {
+            if (hujanNode) { try { hujanNode.stop(); } catch (e) { } hujanNode = null; }
+            if (lofiTimer) { clearInterval(lofiTimer); lofiTimer = null; }
+            // BARIS INI YANG DIHAPUS, JANGAN DI-BALIKIN:
+            // if (audioCtx) { audioCtx.close(); audioCtx = null; }
+            let p = document.getElementById('audioPlayer');
+            if (p) { p.pause(); p.src = ""; }
+        }
+
+        function playMusik(jenis) {
+            stopMusik();
+            if (jenis === 'hening' || jenis === 'stop') return;
+
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+            // INI KUNCI BUAT IPHONE
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+
+            // === HUJAN - Suara hujan asli dari kode ===
+            if (jenis === 'hujan') {
+                let bufferSize = audioCtx.sampleRate * 2;
+                let buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+                let data = buffer.getChannelData(0);
+                for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+
+                let noise = audioCtx.createBufferSource();
+                noise.buffer = buffer;
+                noise.loop = true;
+
+                let filter = audioCtx.createBiquadFilter();
+                filter.type = 'bandpass';
+                filter.frequency.value = 1200;
+                filter.Q.value = 0.5;
+
+                let gain = audioCtx.createGain();
+                gain.gain.value = 0.25;
+
+                noise.connect(filter);
+                filter.connect(gain);
+                gain.connect(audioCtx.destination);
+                noise.start();
+                hujanNode = noise;
+            }
+
+            // === LO-FI - Chord mellow buatan sendiri ===
+            if (jenis === 'lofi') {
+                // Chord Am - F - C - G, pelan dan bengong
+                let chords = [[57, 60, 64], [53, 57, 60], [48, 55, 60], [55, 59, 62]];
+                let idx = 0;
+                function mainChord() {
+                    let chord = chords[idx % chords.length];
+                    idx++;
+                    chord.forEach((midi, i) => {
+                        let osc = audioCtx.createOscillator();
+                        osc.type = 'sine';
+                        osc.frequency.value = 440 * Math.pow(2, (midi - 69) / 12);
+                        let g = audioCtx.createGain();
+                        g.gain.setValueAtTime(0, audioCtx.currentTime);
+                        g.gain.linearRampToValueAtTime(0.12, audioCtx.currentTime + 0.1);
+                        g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 3.5);
+                        osc.connect(g); g.connect(audioCtx.destination);
+                        osc.start(); osc.stop(audioCtx.currentTime + 3.6);
+                    });
+                }
+                mainChord();
+                lofiTimer = setInterval(mainChord, 4000);
+            }
+        }
         document.getElementById('countBakar').innerText = 'Kamu udah bakar ' + (localStorage.getItem('bakarCount') || '0') + ' beban.';
 
         (function () {
@@ -528,7 +589,7 @@ window.stopMusik = stopMusik;
 
         // BENGONG.ID - FINAL LOCK - 10 BUKU SAJA
         const daftarBuku = [
-           { judul: "Don Quixote", penulis: "Miguel de Cervantes", deskripsi: "Ksatria tua yang ngelawan kincir angin dikira raksasa.", isi: "Don Quixote baca kebanyakan buku ksatria sampe otaknya geser. Dia ngira dirinya ksatria, naik kuda kurus Rocinante, ngajak Sancho Panza si petani polos jadi pengawalnya. Dia nyerang kincir angin dikira raksasa, nyerang domba dikira pasukan musuh, ngelamar Dulcinea yang sebenernya cuma petani biasa. Orang ketawain dia, tapi lama-lama orang sadar: dia satu-satunya yang masih berani bermimpi di dunia yang udah sinis.".repeat(20) },
+            { judul: "Don Quixote", penulis: "Miguel de Cervantes", deskripsi: "Ksatria tua yang ngelawan kincir angin dikira raksasa.", isi: "Don Quixote baca kebanyakan buku ksatria sampe otaknya geser. Dia ngira dirinya ksatria, naik kuda kurus Rocinante, ngajak Sancho Panza si petani polos jadi pengawalnya. Dia nyerang kincir angin dikira raksasa, nyerang domba dikira pasukan musuh, ngelamar Dulcinea yang sebenernya cuma petani biasa. Orang ketawain dia, tapi lama-lama orang sadar: dia satu-satunya yang masih berani bermimpi di dunia yang udah sinis.".repeat(20) },
             { judul: "The Prophet", penulis: "Kahlil Gibran", deskripsi: "Tentang cinta, kerja, dan hidup.", isi: "Almustafa 12 tahun di Orphalese nunggu kapal pulang. Orang kota nanya soal cinta. Dia bilang cinta itu bukan cuma manis, tapi juga pedih, dia yang memahkotai dan menyalib lu. Soal kerja, kerja itu cinta yang diwujudkan. Soal anak, anak bukan milik lu, mereka anak kehidupan. Soal duka, duka itu obat. 28 topik tentang hidup yang dalem banget tapi bahasanya puitis.".repeat(20) },
             { judul: "Tao Te Ching", penulis: "Lao Tzu", deskripsi: "Tentang jalan hidup yang tenang.", isi: "Tao yang bisa diomongin bukan Tao abadi. Jalan hidup itu kayak air, lemah tapi bisa ngancurin batu. Gak usah ngejar terus, diem aja kadang malah dapet. 81 puisi pendek soal gimana jadi tenang di dunia yang ribut. Kurangin keinginan, kurangi ngomong, banyakin bengong. Itu intinya.".repeat(20) },
             { judul: "Letters to a Young Poet", penulis: "Rainer Maria Rilke", deskripsi: "Surat-surat buat yang lagi galau hidup.", isi: "Kappus anak muda nanya ke Rilke 'tulisan saya bagus gak?'. Rilke jawab: jangan nanya bagus jelek. Tanya ke diri sendiri 'apa gue harus nulis, kalo gak nulis gue mati?'. Kalo iya, baru nulis. Hidupin pertanyaan, jangan buru-buru cari jawaban. Sabar sama yang belum selesai di hati lu.".repeat(20) },
@@ -1049,111 +1110,180 @@ Lanjutkan ke halaman berikutnya, tarik nafas, dan biarkan kata-kata ini menemani
         })();
     </script>
     <!-- POTONG 2 : JEMBATAN KE SUPABASE -->
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>
-  const SUPABASE_URL = "https://bieokcgztfhbybkdegmz.supabase.co";
-  const SUPABASE_KEY = "sb_publishable_YLnhe-uvD15QyNnvVSYxTA_io7W-b2-";
-  const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+        const SUPABASE_URL = "https://bieokcgztfhbybkdegmz.supabase.co";
+        const SUPABASE_KEY = "sb_publishable_YLnhe-uvD15QyNnvVSYxTA_io7W-b2-";
+        const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-  async function simpanSuratKeSupabase(dataSurat) {
-    const { data, error } = await supabaseClient
-      .from('surat')
-      .insert([{
-        isi_surats: dataSurat.isi,
-        durasi_hari: dataSurat.durasi,
-        harga: dataSurat.harga,
-        pin_segel: dataSurat.pin,
-        tanggal_bangun: dataSurat.tanggalBangun,
-        status_bayar: 'MENUNGGU'
-      }]);
-    if (error) {
-      console.log("GAGAL SIMPAN:", error);
-      return false;
+        async function simpanSuratKeSupabase(dataSurat) {
+            const { data, error } = await supabaseClient
+                .from('surat')
+                .insert([{
+                    isi_surats: dataSurat.isi,
+                    durasi_hari: dataSurat.durasi,
+                    harga: dataSurat.harga,
+                    pin_segel: dataSurat.pin,
+                    tanggal_bangun: dataSurat.tanggalBangun,
+                    status_bayar: 'MENUNGGU'
+                }]);
+            if (error) {
+                console.log("GAGAL SIMPAN:", error);
+                return false;
+            }
+            console.log("BERHASIL SIMPAN:", data);
+            return true;
+        }
+        async function segelDanSimpan() {
+            const isi = document.getElementById('isiSurat')?.value.trim();
+            const durasiRaw = document.getElementById('durasiSurat')?.value || "7|0";
+            const pin = document.getElementById('pinSurat')?.value.trim();
+
+            // durasiRaw formatnya "7|0" -> pecah jadi hari dan harga
+            const parts = durasiRaw.split("|");
+            const durasi = parseInt(parts[0]) || 7;
+            const harga = parseInt(parts[1]) || 0;
+
+            // Hitung tanggal bangun = hari ini + durasi hari
+            const tanggalBangun = new Date(Date.now() + durasi * 24 * 60 * 60 * 1000).toISOString();
+
+            if (!isi || !pin) {
+                alert("Isi surat sama PIN belum diisi bro!");
+                return;
+            }
+
+            const ok = await simpanSuratKeSupabase({
+                isi: isi,
+                durasi: durasi,
+                harga: harga,
+                pin: pin,
+                tanggalBangun: tanggalBangun
+            });
+
+            if (ok) {
+                if (harga > 0) {
+                    // POTONG 5 - KALO BAYAR, MUNCULIN KOTAK BAYAR
+                    document.getElementById('boxBayar').style.display = 'block';
+                    document.getElementById('teksNominalBayar').innerText = "Nominal: Rp " + harga.toLocaleString('id-ID') + " - PIN Surat: " + pin;
+                    const pesanWA = encodeURIComponent("Halo Admin Bengong.id! Gue udah transfer Rp " + harga.toLocaleString('id-ID') + " buat surat PIN: " + pin + ". Tolong di-ACC ya biar ke-segel!");
+                    document.getElementById('btnKonfirmasiWA').href = "https://wa.me/6282125431779?text=" + pesanWA;
+                    document.getElementById('boxBayar').scrollIntoView({ behavior: 'smooth' });
+                } else {
+                    alert("BERHASIL! Surat GRATIS udah kesegel!");
+                }
+                document.getElementById('isiSurat').value = "";
+                document.getElementById('pinSurat').value = "";
+                document.getElementById('isiSurat').value = "";
+                document.getElementById('pinSurat').value = "";
+            } else {
+                alert("Gagal simpan, cek console / Supabase lo.");
+            }
+        }
+        async function bukaSurat() {
+            const pin = document.getElementById('pinBuka')?.value.trim();
+            const box = document.getElementById('hasilBuka');
+            if (!pin) { alert("Isi PIN dulu bro!"); return; }
+            box.innerText = "Lagi nyari surat lo...";
+            const { data, error } = await supabaseClient.from('surat').select('*').eq('pin_segel', pin).order('created_at', { ascending: false }).limit(1).maybeSingle();
+            if (error || !data) { box.innerText = "❌ Surat gak ketemu. PIN salah / surat belum ke-save."; return; }
+            // POTONG 5 - CEK BAYAR DULU
+            if (data.harga > 0 && data.status_bayar !== 'LUNAS') {
+                box.innerHTML = "💰 <b>BELUM LUNAS BRO</b><br>Surat ini harganya <b>Rp " + data.harga.toLocaleString('id-ID') + "</b><br>Status: <b>" + (data.status_bayar || 'MENUNGGU') + "</b><br><br>Transfer dulu, terus chat admin biar di-ACC. Baru bisa kebuka.";
+                return;
+            }
+            const tglBangun = new Date(data.tanggal_bangun);
+            const sekarang = new Date();
+            if (sekarang < tglBangun) {
+                const sisaMs = tglBangun - sekarang;
+                const sisaHari = Math.ceil(sisaMs / (1000 * 60 * 60 * 24));
+                box.innerHTML = "😴 <b>SURAT MASIH TIDUR</b><br>Bangun tanggal: <b>" + tglBangun.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) + "</b><br>Sisa: <b>" + sisaHari + " hari lagi</b><br><br>Sabar bro, jangan dibangunin paksa.";
+                return;
+            }
+            // UDAH BANGUN - TAMPILIN ISI
+            box.innerHTML = "⏰ <b>SURAT UDAH BANGUN!</b><br><br>" + "<div style='background:#111;border:1px solid #FFD700;border-radius:10px;padding:14px;'>" + (data.isi_surats || data.isi_surat || '(Isi kosong)') + "</div>";
+        }
+        function salinDana() {
+            navigator.clipboard.writeText("082125431779").then(() => { alert("Nomor DANA ke-salin bro!"); });
+        }
+    </script>
+    <script>
+        function logoutBengong() {
+            // Kunci lagi PIN nya, biar besok wajib PIN
+            sessionStorage.removeItem('pinTerbuka');
+            sessionStorage.removeItem('baruPertamaKali');
+            // Balikin ke index, tapi sesi kunci nya jangan dihapus biar gak usah beli lagi
+            // Kalo lu mau bener-bener keluar total, ganti 2 baris bawah jadi localStorage.clear();
+            window.location.href = 'index.html';
+        }
+    </script>
+    <script>
+// ==== BENGONG.ID - JEMBATAN YT MUSIC + AYAM PAKET C - FIX BUAT KODE LU ====
+(function(){
+  function getSesi(){ try{ return JSON.parse(localStorage.getItem('bengongSesi')||'{}'); }catch(e){ return {}; } }
+  function getHuruf(){
+    let s = getSesi();
+    let h = (s.paketHuruf || s.hurufPaket || '').toString().toUpperCase();
+    if(!h && s.kunci){
+      if(s.kunci.includes('-C-')) h='C';
+      else if(s.kunci.includes('-B-')) h='B';
+      else if(s.kunci.includes('-D-')) h='D';
+      else h='A';
     }
-    console.log("BERHASIL SIMPAN:", data);
-    return true;
-  }
-  async function segelDanSimpan() {
-  const isi = document.getElementById('isiSurat')?.value.trim();
-  const durasiRaw = document.getElementById('durasiSurat')?.value || "7|0";
-  const pin = document.getElementById('pinSurat')?.value.trim();
-
-  // durasiRaw formatnya "7|0" -> pecah jadi hari dan harga
-  const parts = durasiRaw.split("|");
-  const durasi = parseInt(parts[0]) || 7;
-  const harga = parseInt(parts[1]) || 0;
-
-  // Hitung tanggal bangun = hari ini + durasi hari
-  const tanggalBangun = new Date(Date.now() + durasi * 24 * 60 * 60 * 1000).toISOString();
-
-  if (!isi || !pin) {
-    alert("Isi surat sama PIN belum diisi bro!");
-    return;
+    return h || 'A';
   }
 
-  const ok = await simpanSuratKeSupabase({
-    isi: isi,
-    durasi: durasi,
-    harga: harga,
-    pin: pin,
-    tanggalBangun: tanggalBangun
-  });
+  // 1. JEMBATAN YT MUSIC - GANTI LINK SESUAI PAKET ASLI LU
+  const YT_MAP = {
+    A: { link: 'https://music.youtube.com/search?q=rain+sounds+relaxing', desc: 'Lagu hujan / relaxing di YouTube Music' },
+    B: { link: 'https://music.youtube.com/search?q=lofi+chill', desc: 'Lagu lofi chill di YouTube Music' },
+    C: { link: 'https://music.youtube.com/search?q=morning+acoustic', desc: 'Lagu morning acoustic di YouTube Music' },
+    D: { link: 'https://music.youtube.com/search?q=meditation+ambient', desc: 'Lagu meditasi di YouTube Music' }
+  };
+  let huruf = getHuruf();
+  let btn = document.getElementById('ytMusicBtn');
+  let desc = document.getElementById('ytMusicDesc');
+  if(btn && YT_MAP[huruf]){
+    btn.href = YT_MAP[huruf].link;
+    if(desc) desc.textContent = YT_MAP[huruf].desc;
+  }
 
-  if (ok) {
-    if(harga > 0){
-      // POTONG 5 - KALO BAYAR, MUNCULIN KOTAK BAYAR
-      document.getElementById('boxBayar').style.display = 'block';
-      document.getElementById('teksNominalBayar').innerText = "Nominal: Rp " + harga.toLocaleString('id-ID') + " - PIN Surat: " + pin;
-      const pesanWA = encodeURIComponent("Halo Admin Bengong.id! Gue udah transfer Rp " + harga.toLocaleString('id-ID') + " buat surat PIN: " + pin + ". Tolong di-ACC ya biar ke-segel!");
-      document.getElementById('btnKonfirmasiWA').href = "https://wa.me/6282125431779?text=" + pesanWA;
-      document.getElementById('boxBayar').scrollIntoView({behavior:'smooth'});
-    } else {
-      alert("BERHASIL! Surat GRATIS udah kesegel!");
+  // 2. AYAM KOKOK - KHUSUS PAKET C (SAMPE SUBUH)
+  const AYAM_URL = 'https://upload.wikimedia.org/wikipedia/commons/transcoded/c/c5/Rooster_crowing.ogg/Rooster_crowing.ogg.mp3';
+  function playAyamKokok(){
+    try{
+      let a1 = new Audio(AYAM_URL); a1.volume = 1; a1.play().catch(()=>{});
+      setTimeout(()=>{ let a2 = new Audio(AYAM_URL); a2.volume = 1; a2.play().catch(()=>{}); }, 2500);
+    }catch(e){}
+  }
+  window.playAyamKokok = playAyamKokok;
+
+  // 3. OVERRIDE TIMER HABIS - JANGAN LANGSUNG CLEAR, AYAM DULU
+  // Kita intip timer lu yang lama, kalo udah habis kita cegat
+  let ayamUdahBunyi = false;
+  setInterval(()=>{
+    let s = getSesi();
+    if(!s.sudahMulai) return;
+    let selesai = s.mulai + (s.durasiMenit * 60 * 1000);
+    let sisa = selesai - Date.now();
+    if(sisa <= 0 && !ayamUdahBunyi){
+      ayamUdahBunyi = true;
+      if(getHuruf() === 'C' || getHuruf() === 'D'){
+        // Paket C/D = sampe subuh, dibangunin ayam
+        document.body.style.background = '#FFF7E0';
+        document.body.style.color = '#000';
+        let sapaan = document.getElementById('sapaan');
+        if(sapaan) sapaan.innerText = '🌅 Pagi, bro. Bengong lu selesai.';
+        playAyamKokok();
+        // Kasih waktu 6 detik denger ayam, baru keluar
+        setTimeout(()=>{
+          alert('Waktu bengong lu habis bro! Ayam udah bunyi, saatnya ngopi ☕');
+          localStorage.clear();
+          window.location.href = 'index.html';
+        }, 6000);
+      }
     }
-    document.getElementById('isiSurat').value = "";
-    document.getElementById('pinSurat').value = "";
-    document.getElementById('isiSurat').value = "";
-    document.getElementById('pinSurat').value = "";
-  } else {
-    alert("Gagal simpan, cek console / Supabase lo.");
-  }
-}
-async function bukaSurat(){
-  const pin = document.getElementById('pinBuka')?.value.trim();
-  const box = document.getElementById('hasilBuka');
-  if(!pin){ alert("Isi PIN dulu bro!"); return; }
-  box.innerText = "Lagi nyari surat lo...";
-  const { data, error } = await supabaseClient.from('surat').select('*').eq('pin_segel', pin).order('created_at', {ascending:false}).limit(1).maybeSingle();
-  if(error || !data){ box.innerText = "❌ Surat gak ketemu. PIN salah / surat belum ke-save."; return; }
-  // POTONG 5 - CEK BAYAR DULU
-if(data.harga > 0 && data.status_bayar !== 'LUNAS'){
-  box.innerHTML = "💰 <b>BELUM LUNAS BRO</b><br>Surat ini harganya <b>Rp " + data.harga.toLocaleString('id-ID') + "</b><br>Status: <b>" + (data.status_bayar || 'MENUNGGU') + "</b><br><br>Transfer dulu, terus chat admin biar di-ACC. Baru bisa kebuka.";
-  return;
-}
-  const tglBangun = new Date(data.tanggal_bangun);
-  const sekarang = new Date();
-  if(sekarang < tglBangun){
-    const sisaMs = tglBangun - sekarang;
-    const sisaHari = Math.ceil(sisaMs / (1000*60*60*24));
-    box.innerHTML = "😴 <b>SURAT MASIH TIDUR</b><br>Bangun tanggal: <b>" + tglBangun.toLocaleDateString('id-ID', {day:'numeric', month:'long', year:'numeric'}) + "</b><br>Sisa: <b>" + sisaHari + " hari lagi</b><br><br>Sabar bro, jangan dibangunin paksa.";
-    return;
-}
-  // UDAH BANGUN - TAMPILIN ISI
-  box.innerHTML = "⏰ <b>SURAT UDAH BANGUN!</b><br><br>" + "<div style='background:#111;border:1px solid #FFD700;border-radius:10px;padding:14px;'>" + (data.isi_surats || data.isi_surat || '(Isi kosong)') + "</div>";
-}
-function salinDana(){
-  navigator.clipboard.writeText("082125431779").then(()=>{ alert("Nomor DANA ke-salin bro!"); });
-}
-</script>
-<script>
-function logoutBengong(){
-  // Kunci lagi PIN nya, biar besok wajib PIN
-  sessionStorage.removeItem('pinTerbuka');
-  sessionStorage.removeItem('baruPertamaKali');
-  // Balikin ke index, tapi sesi kunci nya jangan dihapus biar gak usah beli lagi
-  // Kalo lu mau bener-bener keluar total, ganti 2 baris bawah jadi localStorage.clear();
-  window.location.href = 'index.html';
-}
+  }, 1000);
+})();
 </script>
 </body>
 
