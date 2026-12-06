@@ -284,47 +284,81 @@
             const app = initializeApp(firebaseConfig);
             const db = getFirestore(app);
             // === SOLD OUT OTOMATIS ===
-            const TOTAL = { A: 100, B: 60, C: 30, D: 10 };
-            let STOK_SISA = { A: 100, B: 60, C: 30, D: 10 };
-            async function cekStokFirebase() {
-                try {
-                    const q = query(collection(db, "pesanan"), where("status", "==", "DITERIMA"));
-                    const snap = await getDocs(q);
-                    let terjual = { A: 0, B: 0, C: 0, D: 0 };
-                    snap.forEach(doc => {
-                        let d = doc.data();
-                        let huruf = '';
-                        let kode = (d.kode || '').toUpperCase();
-                        if (kode.includes('-A-')) huruf = 'A';
-                        else if (kode.includes('-B-')) huruf = 'B';
-                        else if (kode.includes('-C-')) huruf = 'C';
-                        else if (kode.includes('-D-')) huruf = 'D';
-                        else if (d.paket) huruf = d.paket.toString().charAt(0).toUpperCase();
-                        if (terjual[huruf] !== undefined) terjual[huruf]++;
-                    });
-                    ['A', 'B', 'C', 'D'].forEach(h => {
-                        let sisa = TOTAL[h] - terjual[h];
-                        STOK_SISA[h] = sisa;
-                        let elSisa = document.getElementById('sisa' + h);
-                        let wrap = document.getElementById('wrap' + h);
-                        let radio = wrap ? wrap.querySelector('input[type="radio"]') : null;
-                        if (elSisa) {
-                            if (sisa <= 0) elSisa.textContent = '❌ SOLD OUT - Habis!';
-                            else elSisa.textContent = 'Sisa Kursi: ' + sisa + ' / ' + TOTAL[h];
-                        }
-                        if (sisa <= 0 && wrap) {
-                            wrap.classList.add('soldout');
-                            if (radio) { radio.disabled = true; radio.checked = false; }
-                        }
-                    });
-                    let checked = document.querySelector('input[name="paket"]:checked');
-                    if (checked && checked.disabled) {
-                        let masihAda = document.querySelector('input[name="paket"]:not(:disabled)');
-                        if (masihAda) masihAda.checked = true;
-                    }
-                } catch (e) { console.log('Gagal cek stok:', e); }
+         // === SOLD OUT OTOMATIS - SEMUA PAKET HARIAN ===
+const TOTAL = { A: 100, B: 60, C: 30, D: 10 };
+let STOK_SISA = { A: 100, B: 60, C: 30, D: 10 };
+
+function getTanggalHariIni() {
+    const now = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Jakarta' }));
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, '0');
+    const d = String(now.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+}
+
+async function cekStokFirebase() {
+    try {
+        const q = query(collection(db, "pesanan"), where("status", "==", "DITERIMA"));
+        const snap = await getDocs(q);
+        let terjual = { A: 0, B: 0, C: 0, D: 0 };
+        const hariIni = getTanggalHariIni();
+
+        snap.forEach(doc => {
+            let d = doc.data();
+            let huruf = '';
+            let kode = (d.kode || '').toUpperCase();
+            if (kode.includes('-A-')) huruf = 'A';
+            else if (kode.includes('-B-')) huruf = 'B';
+            else if (kode.includes('-C-')) huruf = 'C';
+            else if (kode.includes('-D-')) huruf = 'D';
+            else if (d.paket) huruf = d.paket.toString().charAt(0).toUpperCase();
+            if (terjual[huruf] === undefined) return;
+
+            // SEMUA PAKET: cuma hitung yang DITERIMA hari ini aja
+            let tanggalPesanan = '';
+            if (d.createdAt && d.createdAt.toDate) {
+                const t = d.createdAt.toDate();
+                const tj = new Date(t.toLocaleString('en-US', { timeZone: 'Asia/Jakarta' }));
+                const y = tj.getFullYear();
+                const m = String(tj.getMonth() + 1).padStart(2, '0');
+                const dd = String(tj.getDate()).padStart(2, '0');
+                tanggalPesanan = `${y}-${m}-${dd}`;
+            } else if (d.tanggal) {
+                tanggalPesanan = d.tanggal;
+            } else {
+                tanggalPesanan = hariIni;
             }
-            cekStokFirebase();
+            if (tanggalPesanan !== hariIni) return; // yang kemarin, skip, gak dihitung
+
+            terjual[huruf]++;
+        });
+
+        ['A', 'B', 'C', 'D'].forEach(h => {
+            let sisa = TOTAL[h] - terjual[h];
+            STOK_SISA[h] = sisa;
+            let elSisa = document.getElementById('sisa' + h);
+            let wrap = document.getElementById('wrap' + h);
+            let radio = wrap ? wrap.querySelector('input[type="radio"]') : null;
+            if (elSisa) {
+                if (sisa <= 0) {
+                    elSisa.textContent = '❌ SOLD OUT Hari Ini - Buka Lagi Jam 00.00!';
+                } else {
+                    elSisa.textContent = 'Sisa Hari Ini: ' + sisa + ' / ' + TOTAL[h] + ' - Reset 00.00';
+                }
+            }
+            if (sisa <= 0 && wrap) {
+                wrap.classList.add('soldout');
+                if (radio) { radio.disabled = true; radio.checked = false; }
+            }
+        });
+        let checked = document.querySelector('input[name="paket"]:checked');
+        if (checked && checked.disabled) {
+            let masihAda = document.querySelector('input[name="paket"]:not(:disabled)');
+            if (masihAda) masihAda.checked = true;
+        }
+    } catch (e) { console.log('Gagal cek stok:', e); }
+}
+cekStokFirebase();
 
             // INI YANG KURANG TADI - WAJIB ADA
             let buktiBase64 = "";
