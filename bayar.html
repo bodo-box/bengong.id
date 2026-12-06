@@ -84,9 +84,11 @@
         }
 
         .sisa {
-            font-size: 11px;
-            color: #FFD700
-        }
+    font-size: 11px;
+    color: #FFD700;
+    line-height: 1.4;
+    white-space: nowrap;
+}
 
         .laris {
             display: inline-block;
@@ -341,9 +343,9 @@ async function cekStokFirebase() {
             let radio = wrap ? wrap.querySelector('input[type="radio"]') : null;
             if (elSisa) {
                 if (sisa <= 0) {
-                    elSisa.textContent = '❌ SOLD OUT Hari Ini - Buka Lagi Jam 00.00!';
+                   elSisa.textContent = '❌ Habis Hari Ini - Buka 00.00';
                 } else {
-                    elSisa.textContent = 'Sisa Hari Ini: ' + sisa + ' / ' + TOTAL[h] + ' - Reset 00.00';
+                   elSisa.textContent = 'Sisa Hari Ini: ' + sisa + ' / ' + TOTAL[h];
                 }
             }
             if (sisa <= 0 && wrap) {
