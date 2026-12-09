@@ -559,21 +559,27 @@ function playMusik(jenis) {
 
         // AUTO PECAH JADI 27 BAB - Jangan nulis manual lagi
         daftarBuku.forEach(buku => {
-            buku.bab = [];
-            let total = buku.isi.length;
-            let perBab = Math.ceil(total / 27);
-            for (let i = 1; i <= 27; i++) {
-                let potong = buku.isi.slice((i - 1) * perBab, i * perBab) || "Bab " + i + " - " + buku.judul;
-                buku.bab.push({
-                    judulBab: "Bab " + i,
-                    judul: "Bab " + i + " - " + buku.judul,
-                    isiBab: potong,
-                    isi: potong,
-                    menit: 3
-                });
-            }
-            buku.totalBab = 27;
+    buku.bab = [];
+    let total = buku.isi.length;
+    let perBab = Math.ceil(total / 27);
+    for (let i = 1; i <= 27; i++) {
+        let potong = buku.isi.slice((i - 1) * perBab, i * perBab) || "Bab " + i + " - " + buku.judul;
+        let perHal = Math.ceil(potong.length / 3);
+        buku.bab.push({
+            judulBab: "Bab " + i,
+            judul: "Bab " + i + " - " + buku.judul,
+            isiBab: potong,
+            isi: potong,
+            halaman: [
+                potong.slice(0, perHal),
+                potong.slice(perHal, perHal * 2),
+                potong.slice(perHal * 2)
+            ],
+            menit: 3
         });
+    }
+    buku.totalBab = 27;
+});
         // FIX UNDEFINED - Bikin semua nama field ada
         daftarBuku.forEach(buku => {
             // Biar deskripsi gak undefined - isi semua variasi nama
