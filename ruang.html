@@ -703,7 +703,7 @@ daftarBuku.forEach(function(buku){
             "Akhir yang Baru", "Epilog - Bengong"
         ];
 
-        function buatIsiBuku(judul){ return []; }
+      function buatIsiBuku(judul){ return ISI_BUKU[judul] || []; }
 
         // Auto isi semua buku
         ["The Little Prince", "Alice in Wonderland", "Peter Pan", "Pinocchio", "The Wizard of Oz", "The Little Mermaid", "Cinderella", "Snow White", "Beauty and the Beast", "Aladdin", "Moby Dick", "Sherlock Holmes", "Bengong Diary"].forEach(j => {
