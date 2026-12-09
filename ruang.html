@@ -1241,6 +1241,99 @@ Lanjutkan ke halaman berikutnya, tarik nafas, dan biarkan kata-kata ini menemani
     }
   }, 1000);
 })();
+ // ===== OVERRIDE BUKU BENGONG - FINAL, NIMPA SEMUA YANG LAMA =====
+(function(){
+  // 27 tema beda, biar 27 Bab gak ngulang walau isi aslinya pendek
+  const TEMA = [
+    "Siapa tokohnya dan kenapa dia bengong",
+    "Apa masalah yang bikin dia stuck",
+    "Apa yang dia takutin sebenarnya",
+    "Apa yang dia pengen tapi gak berani ngomong",
+    "Siapa yang nemenin dia pas susah",
+    "Kapan dia sadar dia salah arah",
+    "Apa keputusan kecil yang ngubah semuanya",
+    "Apa yang dia pelajarin dari gagal",
+    "Gimana dia ngadepin omongan orang",
+    "Apa yang dia lakuin pas lagi sendiri",
+    "Kenapa dia gak nyerah padahal capek",
+    "Apa arti pulang buat dia",
+    "Apa arti cinta buat dia",
+    "Apa arti kerja buat dia",
+    "Apa arti duit buat dia",
+    "Gimana dia maafin dirinya sendiri",
+    "Gimana dia maafin orang lain",
+    "Apa yang dia seselin sampe sekarang",
+    "Apa yang dia syukurin diam-diam",
+    "Kalo dia bisa ngomong ke diri sendiri yang muda, apa yang dia omongin",
+    "Apa yang dia lakuin pas lagi marah",
+    "Apa yang dia lakuin pas lagi sedih",
+    "Apa yang dia lakuin pas lagi takut",
+    "Apa yang bikin dia ketawa lagi",
+    "Apa yang bikin dia tenang lagi",
+    "Apa yang dia pengen lu inget dari ceritanya",
+    "Kalo lu jadi dia, lu bakal ngapain besok pagi"
+  ];
+
+  // Rebuild semua buku: tiap Bab pake tema beda, tiap Halaman beda
+  if (typeof daftarBuku !== 'undefined') {
+    daftarBuku.forEach((buku) => {
+      let dasar = buku.isi || buku.deskripsi || buku.desc || buku.judul;
+      // Buang repeat-nya, ambil 1x aja biar gak ngulang
+      dasar = dasar.replace(/(.+?)\1{2,}/s, "$1").slice(0, 400);
+      buku.bab = [];
+      for (let i = 0; i < 27; i++) {
+        let judulBab = "Bab " + (i+1) + " - " + TEMA[i];
+        let isiBab = `Buku: ${buku.judul}\nBab ${i+1}: ${TEMA[i]}\n\nCerita dasarnya: ${dasar}\n\nRenungan Bengong Bab ${i+1}: ${TEMA[i]}. Coba lu bengongin 1 menit, apa yang muncul di kepala lu soal ini? Jangan dijawab cepet-cepet.`;
+        let perHal = Math.ceil(isiBab.length / 3);
+        buku.bab.push({
+          judulBab: judulBab,
+          judul: judulBab,
+          isiBab: isiBab,
+          isi: isiBab,
+          halaman: [
+            `Bab ${i+1} - Hal 1 | ${buku.judul}\n\n` + isiBab.slice(0, perHal),
+            `Bab ${i+1} - Hal 2 | ${buku.judul}\n\n` + isiBab.slice(perHal, perHal*2),
+            `Bab ${i+1} - Hal 3 | ${buku.judul}\n\n` + isiBab.slice(perHal*2)
+          ]
+        });
+      }
+      buku.totalBab = 27;
+    });
+  }
+
+  // Timpa tampilkanBab yang lama
+  window.tampilkanBab = function() {
+    let b = daftarBuku[bukuAktif];
+    let bab = b.bab[babAktif];
+    let isi = bab.halaman[halamanAktif];
+    document.getElementById('judulBaca').innerText = b.judul;
+    document.getElementById('penulisBaca').innerText = b.penulis;
+    document.getElementById('judulBab').innerText = bab.judulBab + ` - Hal ${halamanAktif+1}/3`;
+    document.getElementById('infoBaca').innerText = `Bab ${babAktif+1}/27 • Hal ${halamanAktif+1}/3`;
+    document.getElementById('isiBaca').innerText = isi;
+    let html = "";
+    b.bab.forEach((bb, i) => {
+      let isActive = i === babAktif;
+      html += `<button onclick="pindahBab(${i})" style="background:${isActive?'#FFD700':'#222'};color:${isActive?'#000':'#ccc'};border:1px solid #444;padding:6px 11px;border-radius:8px;margin:3px;font-size:13px;font-weight:${isActive?'900':'600'}">${i+1}</button>`;
+    });
+    document.getElementById('listBab').innerHTML = html;
+  };
+
+  window.pindahBab = function(i){ babAktif = i; halamanAktif = 0; window.tampilkanBab(); };
+  window.babBerikutnya = window.halamanBerikutnya = function(){
+    let cur = daftarBuku[bukuAktif].bab[babAktif];
+    if (halamanAktif < cur.halaman.length - 1) { halamanAktif++; }
+    else if (babAktif < 26) { babAktif++; halamanAktif = 0; }
+    else { alert("Udah tamat bro!"); return; }
+    window.tampilkanBab();
+  };
+  window.babSebelumnya = window.halamanSebelumnya = function(){
+    if (halamanAktif > 0) { halamanAktif--; }
+    else if (babAktif > 0) { babAktif--; halamanAktif = 2; }
+    window.tampilkanBab();
+  };
+  window.bukaBuku = function(i){ bukuAktif = i; babAktif = 0; halamanAktif = 0; document.getElementById('areaBaca').style.display = 'block'; window.tampilkanBab(); };
+})();       
 </script>
 </body>
 
