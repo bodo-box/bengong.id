@@ -703,46 +703,7 @@ daftarBuku.forEach(function(buku){
             "Akhir yang Baru", "Epilog - Bengong"
         ];
 
-        function buatIsiBuku(judul) {
-            let arr = [];
-            for (let b = 0; b < 27; b++) {
-                let judulBab = JUDUL_BAB_TEMPLATE[b];
-                let teksPanjang = `
-BAB ${b + 1}: ${judulBab} - ${judul}
-
-Di sebuah sudut Bengong.id, kisah ${judul} mulai terasa nyata. ${"Cerita ini membawa kita menyelami makna tentang waktu, sepi, dan keberanian untuk tetap diam di tengah dunia yang berisik. "(3)}
-
-Pagi itu, tokoh utama menatap jam dinding ruang jagapintu. Detik berdetak, tapi hati masih bengong. "Kadang kita tidak butuh jawaban cepat, kita hanya butuh ruang untuk bernafas," gumamnya pelan. Kisah ${judul} mengajarkan itu.
-
-Perjalanan di Bab ${b + 1} ini bukan tentang seberapa cepat selesai, tapi seberapa dalam kita memahami. ${"Setiap halaman adalah jeda. Setiap jeda adalah doa yang tidak diucapkan. "(2)}
-
-Jika kamu membaca ini di jam ${new Date().getHours()}:00, ingat: kamu tidak sendirian. Ada ribuan orang di Bengong.id yang juga sedang membaca bab yang sama, merasakan hal yang sama.
-
-Lanjutkan ke halaman berikutnya, tarik nafas, dan biarkan kata-kata ini menemani bengongmu hari ini.
-
-[Konten asli ${judul} - Bab ${b + 1} akan diganti dengan naskah final oleh penulis. Ini adalah placeholder agar pagination 1/3 - 2/3 - 3/3 bisa dites.]
-    `.trim();
-                // bagi jadi 3 halaman
-                let len = Math.floor(teksPanjang.length / 3);
-                arr.push(teksPanjang.slice(0, len) + "\n\n--- Halaman 1 selesai ---");
-                arr.push(teksPanjang.slice(len, len * 2) + "\n\n--- Halaman 2 selesai ---");
-                arr.push(teksPanjang.slice(len * 2) + "\n\n--- Selesai Bab ${b+1} ---");
-                // Gabungin lagi jadi 1 string panjang biar fungsi split lu yang lama tetap jalan, atau kita bikin array 3 langsung? 
-                // Kita bikin 1 string panjang, biar kode lu yang `Math.floor(teks.length/3)` tetap work
-                // Jadi arr sebenarnya kita join
-                let full = arr.join(" ");
-                arr = []; // reset, kita push full aja sebagai 1 bab
-                // Kita return full sebagai isi 1 bab (nanti di split lagi jadi 3 halaman oleh kode lu)
-                // Jadi loop ini agak tricky, simpelnya:
-            }
-            // Versi simpel: generate 27 string panjang
-            let hasil = [];
-            for (let b = 0; b < 27; b++) {
-                let base = `BAB ${b + 1}: ${JUDUL_BAB_TEMPLATE[b]} - ${judul}. ` + `Ini adalah isi buku ${judul}. Kisah tentang bengong, jeda, dan menemukan makna di ruang yang sepi. `(40);
-                hasil.push(base);
-            }
-            return hasil;
-        }
+        function buatIsiBuku(judul){ return []; }
 
         // Auto isi semua buku
         ["The Little Prince", "Alice in Wonderland", "Peter Pan", "Pinocchio", "The Wizard of Oz", "The Little Mermaid", "Cinderella", "Snow White", "Beauty and the Beast", "Aladdin", "Moby Dick", "Sherlock Holmes", "Bengong Diary"].forEach(j => {
