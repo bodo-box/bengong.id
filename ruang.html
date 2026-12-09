@@ -463,6 +463,7 @@ async function playMusik(jenis) {
     // 2. INI KUNCI IPHONE: Tunggu sampe bener-bener jalan baru bikin suara
     if (audioCtx.state === 'suspended') {
         try { await audioCtx.resume(); } catch(e){}
+        document.getElementById('musikInfo').innerText = 'CTX: ' + audioCtx.state + ' | Jenis: ' + jenis;
     }
 
     // 3. Unlock tambahan buat iPhone: bunyiin buffer kosong 0.01 detik
