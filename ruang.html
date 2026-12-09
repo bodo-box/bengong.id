@@ -541,113 +541,40 @@ function playMusik(jenis) {
 
         // BENGONG.ID - FINAL LOCK - 10 BUKU SAJA
         const daftarBuku = [
-            { judul: "Don Quixote", penulis: "Miguel de Cervantes", deskripsi: "Ksatria tua yang ngelawan kincir angin dikira raksasa.", isi: "Don Quixote baca kebanyakan buku ksatria sampe otaknya geser. Dia ngira dirinya ksatria, naik kuda kurus Rocinante, ngajak Sancho Panza si petani polos jadi pengawalnya. Dia nyerang kincir angin dikira raksasa, nyerang domba dikira pasukan musuh, ngelamar Dulcinea yang sebenernya cuma petani biasa. Orang ketawain dia, tapi lama-lama orang sadar: dia satu-satunya yang masih berani bermimpi di dunia yang udah sinis.".repeat(20) },
-            { judul: "The Prophet", penulis: "Kahlil Gibran", deskripsi: "Tentang cinta, kerja, dan hidup.", isi: "Almustafa 12 tahun di Orphalese nunggu kapal pulang. Orang kota nanya soal cinta. Dia bilang cinta itu bukan cuma manis, tapi juga pedih, dia yang memahkotai dan menyalib lu. Soal kerja, kerja itu cinta yang diwujudkan. Soal anak, anak bukan milik lu, mereka anak kehidupan. Soal duka, duka itu obat. 28 topik tentang hidup yang dalem banget tapi bahasanya puitis.".repeat(20) },
-            { judul: "Tao Te Ching", penulis: "Lao Tzu", deskripsi: "Tentang jalan hidup yang tenang.", isi: "Tao yang bisa diomongin bukan Tao abadi. Jalan hidup itu kayak air, lemah tapi bisa ngancurin batu. Gak usah ngejar terus, diem aja kadang malah dapet. 81 puisi pendek soal gimana jadi tenang di dunia yang ribut. Kurangin keinginan, kurangi ngomong, banyakin bengong. Itu intinya.".repeat(20) },
-            { judul: "Letters to a Young Poet", penulis: "Rainer Maria Rilke", deskripsi: "Surat-surat buat yang lagi galau hidup.", isi: "Kappus anak muda nanya ke Rilke 'tulisan saya bagus gak?'. Rilke jawab: jangan nanya bagus jelek. Tanya ke diri sendiri 'apa gue harus nulis, kalo gak nulis gue mati?'. Kalo iya, baru nulis. Hidupin pertanyaan, jangan buru-buru cari jawaban. Sabar sama yang belum selesai di hati lu.".repeat(20) },
-            { judul: "Meditations", penulis: "Marcus Aurelius", deskripsi: "Catatan kaisar yang bengong mikirin hidup.", isi: "Kaisar Roma paling berkuasa tapi tiap malem nulis diary. Isinya: pagi-pagi lu bakal ketemu orang nyebelin, itu wajar. Jangan ngamuk. Semua yang lu punya bakal hilang. Fokus sama yang bisa lu kontrol: pikiran lu sendiri. Hidup itu pendek, jangan buang waktu buat drama.".repeat(20) },
-            { judul: "What Men Live By", penulis: "Leo Tolstoy", deskripsi: "Manusia hidup bukan dari duit, tapi dari cinta.", isi: "Simon tukang sepatu miskin nemu orang telanjang di pinggir jalan kedinginan. Dibawa pulang. Ternyata itu malaikat dihukum Tuhan karena gak mau cabut nyawa ibu yang baru melahirkan. Malaikat belajar 3 hal: apa yang ada di hati manusia? Cinta. Apa yang gak dikasih ke manusia? Pengetahuan tentang apa yang dia butuhkan. Apa yang bikin manusia hidup? Bukan duit, tapi cinta.".repeat(20) },
-            { judul: "Walden", penulis: "Henry David Thoreau", deskripsi: "Kabur ke hutan buat nemuin hidup yang bener.", isi: "Thoreau bosen hidup kota, kerja terus buat bayar barang yang gak perlu. Dia bangun gubuk di pinggir Danau Walden, nanem kacang, bengong 2 tahun 2 bulan. Dia ngebuktiin manusia cuma butuh 4 hal: makanan, tempat tinggal, baju, bahan bakar. Sisanya cuma gengsi. Hidup simpel itu kaya.".repeat(20) },
-            { judul: "Death of Ivan Ilyich", penulis: "Leo Tolstoy", deskripsi: "Orang yang baru sadar hidup pas mau mati.", isi: "Ivan hidupnya bener semua di mata orang: jabatan bagus, rumah bagus. Pas sekarat karena penyakit aneh, dia sadar semua hidupnya palsu. Istri dan anak cuma nunggu dia mati biar warisan cair. Cuma pembantunya Gerasim yang tulus. Di detik terakhir dia baru ngerti: hidup buat diri sendiri itu hampa, hidup buat orang lain baru hidup.".repeat(20) },
-            { judul: "Hamlet", penulis: "William Shakespeare", deskripsi: "To be or not to be.", isi: "Raja Denmark mati, hantunya dateng ke Hamlet bilang 'gw dibunuh sama adik gw sendiri, paman lu'. Hamlet pura-pura gila buat cari bukti. Dia bikin drama yang ceritanya sama kayak pembunuhan bapaknya, paman nonton dan panik. Hamlet galau mau bales dendam atau enggak. Akhirnya semua mati: paman, ibu, Hamlet, pacarnya Ophelia tenggelam. To be or not to be.".repeat(20) },
-            { judul: "War and Peace", penulis: "Leo Tolstoy", deskripsi: "Perang, cinta, dan nasib manusia.", isi: "Pierre anak haram yang tiba-tiba kaya, bingung hidup mau ngapain. Andrei tentara ganteng yang bosen hidup hampa, nyari arti hidup di perang. Natasha cewek polos yang pengen dicintai. Perang Napoleon ngancurin semua rencana mereka. Rumah kebakar, orang mati. Di reruntuhan itu mereka baru nemu: hidup bukan soal menang perang, tapi soal bisa cinta lagi setelah hancur.".repeat(20) },
-            { judul: "Pride and Prejudice", penulis: "Jane Austen", deskripsi: "Elizabeth Bennet yang cerdas ketemu Mr. Darcy yang sombong.", isi: "Keluarga Bennet panik nyari jodoh. Mr Bingley suka Jane. Mr Darcy menghina Elizabeth. Wickham cerita Darcy jahat. Elizabeth benci Darcy. Darcy melamar sombong, ditolak. Darcy kasih surat, ternyata Wickham penipu. Lydia kabur sama Wickham, Darcy bayar Wickham biar nikahin Lydia. Elizabeth sadar Darcy baik. Darcy melamar lagi dengan rendah hati. Pride dan Prejudice runtuh, mereka nikah. Jangan nilai orang dari kesan pertama.".repeat(20) },
-            { judul: "Paradise Lost", penulis: "John Milton", deskripsi: "Kisah jatuhnya Lucifer dan diusirnya Adam dan Hawa.", isi: "Lucifer kalah perang di Surga jatuh ke Neraka. Dia bilang 'lebih baik memerintah di neraka daripada jadi budak di surga'. Dia balas dendam ke manusia. Tuhan bikin Adam dan Hawa di Eden yang indah. Lucifer nyamar jadi ular bujuk Hawa makan buah terlarang. Hawa makan, Adam ikut makan karena cinta. Mereka malu sadar telanjang. Dihukum keluar Eden. Tapi keluar Eden bukan akhir, mereka keluar gandengan tangan dengan harapan.".repeat(20) },
-            { judul: "Alice's Adventures in Wonderland", penulis: "Lewis Carroll", deskripsi: "Alice jatuh ke lubang kelinci dan masuk dunia aneh.", isi: "Alice bosan liat kakaknya baca buku. Liat Kelinci Putih pakai jas bilang terlambat. Dia kejar jatuh ke lubang dalam. Minum ramuan jadi kecil, makan kue jadi raksasa. Nangis jadi danau air mata. Ketemu Tikus, Dodo, Ulat yang nanya SIAPA KAMU, Kucing Cheshire yang bisa hilang tinggal senyum, Pesta Teh Gila sama Mad Hatter yang waktunya berhenti jam 6 sore selamanya, Ratu Hati yang suka teriak PENG GAL KEPALANYA, main kroket pake flamingo. Akhirnya sadar semua cuma mimpi pas bengong.".repeat(20) },
+            { judul: "Don Quixote", penulis: "Miguel de Cervantes", deskripsi: "Ksatria tua yang ngelawan kincir angin dikira raksasa.", isi: "Don Quixote baca kebanyakan buku ksatria sampe otaknya geser. Dia ngira dirinya ksatria, naik kuda kurus Rocinante, ngajak Sancho Panza si petani polos jadi pengawalnya. Dia nyerang kincir angin dikira raksasa, nyerang domba dikira pasukan musuh, ngelamar Dulcinea yang sebenernya cuma petani biasa. Orang ketawain dia, tapi lama-lama orang sadar: dia satu-satunya yang masih berani bermimpi di dunia yang udah sinis."(20) },
+            { judul: "The Prophet", penulis: "Kahlil Gibran", deskripsi: "Tentang cinta, kerja, dan hidup.", isi: "Almustafa 12 tahun di Orphalese nunggu kapal pulang. Orang kota nanya soal cinta. Dia bilang cinta itu bukan cuma manis, tapi juga pedih, dia yang memahkotai dan menyalib lu. Soal kerja, kerja itu cinta yang diwujudkan. Soal anak, anak bukan milik lu, mereka anak kehidupan. Soal duka, duka itu obat. 28 topik tentang hidup yang dalem banget tapi bahasanya puitis."(20) },
+            { judul: "Tao Te Ching", penulis: "Lao Tzu", deskripsi: "Tentang jalan hidup yang tenang.", isi: "Tao yang bisa diomongin bukan Tao abadi. Jalan hidup itu kayak air, lemah tapi bisa ngancurin batu. Gak usah ngejar terus, diem aja kadang malah dapet. 81 puisi pendek soal gimana jadi tenang di dunia yang ribut. Kurangin keinginan, kurangi ngomong, banyakin bengong. Itu intinya."(20) },
+            { judul: "Letters to a Young Poet", penulis: "Rainer Maria Rilke", deskripsi: "Surat-surat buat yang lagi galau hidup.", isi: "Kappus anak muda nanya ke Rilke 'tulisan saya bagus gak?'. Rilke jawab: jangan nanya bagus jelek. Tanya ke diri sendiri 'apa gue harus nulis, kalo gak nulis gue mati?'. Kalo iya, baru nulis. Hidupin pertanyaan, jangan buru-buru cari jawaban. Sabar sama yang belum selesai di hati lu."(20) },
+            { judul: "Meditations", penulis: "Marcus Aurelius", deskripsi: "Catatan kaisar yang bengong mikirin hidup.", isi: "Kaisar Roma paling berkuasa tapi tiap malem nulis diary. Isinya: pagi-pagi lu bakal ketemu orang nyebelin, itu wajar. Jangan ngamuk. Semua yang lu punya bakal hilang. Fokus sama yang bisa lu kontrol: pikiran lu sendiri. Hidup itu pendek, jangan buang waktu buat drama."(20) },
+            { judul: "What Men Live By", penulis: "Leo Tolstoy", deskripsi: "Manusia hidup bukan dari duit, tapi dari cinta.", isi: "Simon tukang sepatu miskin nemu orang telanjang di pinggir jalan kedinginan. Dibawa pulang. Ternyata itu malaikat dihukum Tuhan karena gak mau cabut nyawa ibu yang baru melahirkan. Malaikat belajar 3 hal: apa yang ada di hati manusia? Cinta. Apa yang gak dikasih ke manusia? Pengetahuan tentang apa yang dia butuhkan. Apa yang bikin manusia hidup? Bukan duit, tapi cinta."(20) },
+            { judul: "Walden", penulis: "Henry David Thoreau", deskripsi: "Kabur ke hutan buat nemuin hidup yang bener.", isi: "Thoreau bosen hidup kota, kerja terus buat bayar barang yang gak perlu. Dia bangun gubuk di pinggir Danau Walden, nanem kacang, bengong 2 tahun 2 bulan. Dia ngebuktiin manusia cuma butuh 4 hal: makanan, tempat tinggal, baju, bahan bakar. Sisanya cuma gengsi. Hidup simpel itu kaya."(20) },
+            { judul: "Death of Ivan Ilyich", penulis: "Leo Tolstoy", deskripsi: "Orang yang baru sadar hidup pas mau mati.", isi: "Ivan hidupnya bener semua di mata orang: jabatan bagus, rumah bagus. Pas sekarat karena penyakit aneh, dia sadar semua hidupnya palsu. Istri dan anak cuma nunggu dia mati biar warisan cair. Cuma pembantunya Gerasim yang tulus. Di detik terakhir dia baru ngerti: hidup buat diri sendiri itu hampa, hidup buat orang lain baru hidup."(20) },
+            { judul: "Hamlet", penulis: "William Shakespeare", deskripsi: "To be or not to be.", isi: "Raja Denmark mati, hantunya dateng ke Hamlet bilang 'gw dibunuh sama adik gw sendiri, paman lu'. Hamlet pura-pura gila buat cari bukti. Dia bikin drama yang ceritanya sama kayak pembunuhan bapaknya, paman nonton dan panik. Hamlet galau mau bales dendam atau enggak. Akhirnya semua mati: paman, ibu, Hamlet, pacarnya Ophelia tenggelam. To be or not to be."(20) },
+            { judul: "War and Peace", penulis: "Leo Tolstoy", deskripsi: "Perang, cinta, dan nasib manusia.", isi: "Pierre anak haram yang tiba-tiba kaya, bingung hidup mau ngapain. Andrei tentara ganteng yang bosen hidup hampa, nyari arti hidup di perang. Natasha cewek polos yang pengen dicintai. Perang Napoleon ngancurin semua rencana mereka. Rumah kebakar, orang mati. Di reruntuhan itu mereka baru nemu: hidup bukan soal menang perang, tapi soal bisa cinta lagi setelah hancur."(20) },
+            { judul: "Pride and Prejudice", penulis: "Jane Austen", deskripsi: "Elizabeth Bennet yang cerdas ketemu Mr. Darcy yang sombong.", isi: "Keluarga Bennet panik nyari jodoh. Mr Bingley suka Jane. Mr Darcy menghina Elizabeth. Wickham cerita Darcy jahat. Elizabeth benci Darcy. Darcy melamar sombong, ditolak. Darcy kasih surat, ternyata Wickham penipu. Lydia kabur sama Wickham, Darcy bayar Wickham biar nikahin Lydia. Elizabeth sadar Darcy baik. Darcy melamar lagi dengan rendah hati. Pride dan Prejudice runtuh, mereka nikah. Jangan nilai orang dari kesan pertama."(20) },
+            { judul: "Paradise Lost", penulis: "John Milton", deskripsi: "Kisah jatuhnya Lucifer dan diusirnya Adam dan Hawa.", isi: "Lucifer kalah perang di Surga jatuh ke Neraka. Dia bilang 'lebih baik memerintah di neraka daripada jadi budak di surga'. Dia balas dendam ke manusia. Tuhan bikin Adam dan Hawa di Eden yang indah. Lucifer nyamar jadi ular bujuk Hawa makan buah terlarang. Hawa makan, Adam ikut makan karena cinta. Mereka malu sadar telanjang. Dihukum keluar Eden. Tapi keluar Eden bukan akhir, mereka keluar gandengan tangan dengan harapan."(20) },
+            { judul: "Alice's Adventures in Wonderland", penulis: "Lewis Carroll", deskripsi: "Alice jatuh ke lubang kelinci dan masuk dunia aneh.", isi: "Alice bosan liat kakaknya baca buku. Liat Kelinci Putih pakai jas bilang terlambat. Dia kejar jatuh ke lubang dalam. Minum ramuan jadi kecil, makan kue jadi raksasa. Nangis jadi danau air mata. Ketemu Tikus, Dodo, Ulat yang nanya SIAPA KAMU, Kucing Cheshire yang bisa hilang tinggal senyum, Pesta Teh Gila sama Mad Hatter yang waktunya berhenti jam 6 sore selamanya, Ratu Hati yang suka teriak PENG GAL KEPALANYA, main kroket pake flamingo. Akhirnya sadar semua cuma mimpi pas bengong."(20) },
         ];
-        const ISI_BUKU = {
-  "Alice's Adventures in Wonderland": [
-    "BAB 1 - Alice bosan duduk di pinggir sungai sambil liat kakaknya baca buku tanpa gambar. Tiba-tiba lewat Kelinci Putih pakai jas dan bawa jam saku sambil bilang dia terlambat. Alice penasaran dan ngejar kelinci itu sampai dia jatuh ke lubang yang dalam banget. Jatuhnya lama, sampai dia sempet liat rak-rak dan toples selai di dinding lubang.",
-    "BAB 2 - Alice akhirnya mendarat dengan lembut di tumpukan daun kering. Dia liat lorong panjang dengan banyak pintu kecil yang semuanya terkunci. Di atas meja kaca ada kunci emas kecil dan botol bertuliskan MINUM AKU. Setelah minum, badan Alice mengecil sampai dia bisa masuk ke pintu kecil menuju taman yang indah.",
-    "BAB 3 - Karena sudah terlalu kecil, Alice tidak bisa mengambil kunci emas yang tertinggal di atas meja. Dia menemukan kue bertuliskan MAKAN AKU dan langsung memakannya. Badannya tiba-tiba membesar sampai kepalanya mentok ke langit-langit. Alice mulai menangis karena dia tidak bisa keluar, dan air matanya jadi genangan besar.",
-    "BAB 4 - Kelinci Putih datang lagi dan menyuruh Alice mengambil sarung tangan dan kipasnya. Alice masuk ke rumah kelinci itu dan menemukan botol kecil lagi. Dia minum dan badannya mengecil lagi, sampai dia hampir tenggelam di genangan air matanya sendiri. Di sana dia bertemu Tikus yang juga sedang berenang mencari daratan.",
-    "BAB 5 - Alice dan Tikus akhirnya sampai di daratan bersama hewan-hewan lain yang juga basah. Mereka mengadakan lomba lari keliling untuk mengeringkan badan, tanpa ada yang menang atau kalah. Tikus mulai bercerita tentang sejarahnya, tapi Alice malah membahas kucingnya yang bernama Dinah. Semua hewan langsung kabur karena takut sama kucing.",
-    "BAB 6 - Alice jalan sendirian dan bertemu Ulat yang sedang duduk di atas jamur sambil merokok pipa. Ulat itu terus bertanya SIAPA KAMU dengan suara pelan tapi tegas. Alice bingung menjawab karena badannya sudah berubah-ubah berkali-kali hari ini. Ulat memberi tahu kalau satu sisi jamur bisa membuat besar, dan sisi lain bisa membuat kecil.",
-    "BAB 7 - Alice mencoba menggigit jamur itu sedikit demi sedikit. Lehernya tiba-tiba memanjang sampai kepalanya muncul di atas pohon dan dikira ular oleh burung merpati. Setelah susah payah, Alice berhasil mengembalikan badannya ke ukuran normal. Dia menyimpan potongan jamur itu di sakunya untuk jaga-jaga.",
-    "BAB 8 - Alice sampai di rumah kecil dan mengintip dari jendela. Di dalam ada Duchess yang sedang menggendong bayi sambil memasak sup lada yang pedas banget. Bayi itu terus menangis dan Duchess marah-marah. Tiba-tiba bayi itu berubah jadi babi kecil dan lari keluar. Alice melepas babi itu karena merasa babi itu akan lebih bahagia di hutan.",
-    "BAB 9 - Alice bertemu Kucing Cheshire yang duduk di atas pohon dengan senyum lebar. Kucing itu bisa menghilang dan muncul lagi, kadang tinggal senyumnya saja. Kucing itu menunjukkan dua jalan, satu ke rumah Mad Hatter dan satu ke rumah March Hare. Alice memilih ke rumah March Hare karena penasaran dengan pesta teh.",
-    "BAB 10 - Di pesta teh itu ada Mad Hatter, March Hare, dan Dormouse yang tertidur di tengah meja. Mereka bilang waktu di sana berhenti di jam 6 sore selamanya, jadi mereka harus terus minum teh dan pindah-pindah kursi. Alice bingung dengan teka-teki mereka yang tidak ada jawabannya. Akhirnya Alice pergi karena merasa pesta itu terlalu gila.",
-    "BAB 11 - Alice berjalan ke taman istana dan melihat tiga tukang kebun kartu sedang mengecat bunga mawar putih jadi merah. Mereka takut dihukum Ratu Hati kalau ketahuan salah tanam. Alice membantu mereka sambil bertanya kenapa Ratu begitu galak. Belum sempat selesai, rombongan Ratu datang dengan suara trompet.",
-    "BAB 12 - Ratu Hati datang dengan Raja Hati dan pasukan kartu. Ratu suka berteriak PENGGAL KEPALANYA untuk hal kecil. Alice diajak bermain kroket, tapi alatnya aneh, bolanya landak, pemukulnya flamingo, dan gerbangnya kartu prajurit yang melengkung. Permainan itu kacau tapi Alice tetap berusaha tenang.",
-    "BAB 13 - Di tengah permainan, Kucing Cheshire muncul lagi dan membuat Ratu marah. Ratu menyuruh memenggal Kucing itu, tapi algojo bingung karena Kucing tidak punya badan, hanya kepala. Raja mencoba menengahi tapi Ratu makin marah. Akhirnya Kucing itu menghilang sendiri dan permainan dilanjutkan.",
-    "BAB 14 - Ratu mengajak Alice bertemu Gryphon dan Mock Turtle di pinggir pantai. Gryphon adalah makhluk setengah elang setengah singa yang lumayan ramah. Mock Turtle adalah kura-kura yang sedih karena dulu dia bukan kura-kura. Mereka mulai bercerita tentang sekolah di bawah laut.",
-    "BAB 15 - Mock Turtle bercerita kalau dulu sekolahnya mengajarkan pelajaran aneh seperti mengerut, memutar, dan menghias. Guru mereka adalah kura-kura tua yang disebut Tortoise. Alice mendengarkan sambil bingung tapi juga terhibur. Gryphon menyuruh Mock Turtle menyanyikan lagu tentang sup kura-kura.",
-    "BAB 16 - Setelah menyanyi, Mock Turtle dan Gryphon mengajak Alice melihat tarian lobster. Mereka bercerita tentang pesta dansa di laut yang diadakan oleh ikan-ikan. Alice tertawa karena membayangkan lobster menari. Gryphon tiba-tiba ingat kalau ada sidang yang harus dihadiri Alice di istana.",
-    "BAB 17 - Alice berlari kembali ke istana untuk menghadiri sidang. Di sana ada Knave of Hearts yang dituduh mencuri kue tart milik Ratu. Semua saksi dipanggil satu per satu, tapi kesaksian mereka aneh dan tidak nyambung. Ratu terus berteriak dan meminta hukuman sebelum sidang selesai.",
-    "BAB 18 - Saksi pertama adalah Mad Hatter yang datang membawa teh dan roti. Dia bicara ngalor-ngidul tentang jam dan topinya. Ratu marah dan menyuruhnya pergi. Alice mulai merasa sidang ini tidak adil karena semua orang dipaksa mengaku tanpa bukti.",
-    "BAB 19 - Saksi berikutnya adalah juru masak Duchess yang membawa sup lada. Dia bilang kue tart itu dibuat dari lada dan bumbu. Semua orang bersin karena bau lada. Alice makin yakin kalau sidang ini hanya permainan Ratu untuk menakut-nakuti orang.",
-    "BAB 20 - Tiba-tiba Alice dipanggil menjadi saksi. Dia sebenarnya tidak tahu apa-apa tentang kue tart itu. Ratu memaksa Alice bersaksi dan menyuruhnya diam kalau tidak tahu. Alice mulai membesar karena dia memakan potongan jamur di sakunya tanpa sadar.",
-    "BAB 21 - Badan Alice membesar sampai dia memenuhi ruang sidang. Semua kartu prajurit mulai panik dan jatuh berhamburan. Ratu berteriak PENGGAL KEPALANYA dengan suara paling keras. Alice yang sudah tidak takut lagi berdiri dan berkata bahwa Ratu hanya setumpuk kartu.",
-    "BAB 22 - Semua kartu terbang ke arah Alice dan menyerangnya. Alice berusaha menepis kartu-kartu itu sambil menutup mata. Tiba-tiba semua suara hilang dan angin sepoi-sepoi terasa di wajahnya. Alice membuka mata dan sadar dia masih duduk di pinggir sungai.",
-    "BAB 23 - Kakak Alice menepuk pundaknya dan bertanya kenapa Alice melamun. Daun-daun kering jatuh di pangkuan Alice. Alice tersenyum karena menyadari semua petualangan di Wonderland hanya mimpi. Tapi mimpinya terasa begitu nyata sampai dia masih ingat semua tokohnya.",
-    "BAB 24 - Alice menceritakan mimpinya ke kakaknya, dari Kelinci Putih sampai Ratu Hati. Kakaknya tertawa dan bilang mimpi Alice sangat aneh tapi seru. Kakak Alice membayangkan kalau dia juga masuk ke Wonderland, dia pasti akan bertemu semua hewan itu. Mereka tertawa bersama di pinggir sungai.",
-    "BAB 25 - Sore mulai datang dan kakak Alice menutup bukunya. Alice masih memikirkan tentang Kucing Cheshire yang bisa menghilang. Dia belajar kalau rasa penasaran bisa membawa ke tempat yang tidak terduga. Dia juga belajar kalau berani bertanya itu penting, walau jawabannya kadang aneh.",
-    "BAB 26 - Di perjalanan pulang, Alice memikirkan Mad Hatter dan pesta teh yang tidak pernah selesai. Dia berpikir mungkin semua orang di Wonderland sebenarnya hanya takut dan kesepian. Ratu yang galak mungkin hanya ingin didengarkan. Alice merasa lebih memahami orang lain setelah mimpi itu.",
-    "BAB 27 - Sampai di rumah, Alice menulis semua mimpinya di buku diary. Dia menutup buku itu dan berjanji akan selalu menjaga rasa penasarannya. Bagi Alice, Wonderland bukan hanya mimpi, tapi pengingat kalau dunia akan terasa ajaib kalau kita berani bengong dan berimajinasi. Dan sejak hari itu, Alice tidak pernah lagi menganggap buku tanpa gambar itu membosankan."
-  ]
-};
-daftarBuku.forEach(buku => {
-  if (ISI_BUKU[buku.judul]) return;
-  var isiBaru = [];
-  for (var i = 0; i < 27; i++) {
-    isiBaru.push("BAB " + (i+1) + " - " + buku.judul + ": " + TEMA_27[i] + ". " + buku.deskripsi + " Di bab ini kita bengong sebentar dan mikirin tema ini lewat kisah " + buku.judul + ".");
-  }
-  ISI_BUKU[buku.judul] = isiBaru;
-});
-daftarBuku.forEach(buku => {
-  // Kalau udah ada di ISI_BUKU (Alice & Paradise Lost), jangan ditimpa
-  if (ISI_BUKU[buku.judul]) return;
-
-  // Kalau belum ada, bikinin 27 bab yang BEDA per bab, dari deskripsi bukunya sendiri
-  let isiBaru = [];
-  for (let i = 0; i < 27; i++) {
-    isiBaru.push(
-      `BAB ${i+1} - ${buku.judul}: ${TEMA_27[i]}. ` +
-      `${buku.deskripsi} ` +
-      `Di bab ini kita bengong sebentar dan mikirin ${TEMA_27[i].toLowerCase()} lewat kisah ${buku.judul}. ` +
-      `Bukan tentang ngejar jawaban, tapi tentang berani diem dan dengerin diri sendiri. ` +
-      `Kalau lu baca ini pelan-pelan, lu bakal nemu satu kalimat yang nempel di kepala lu hari ini.`
-    );
-  }
-  ISI_BUKU[buku.judul] = isiBaru;
-});
-
-daftarBuku.forEach(buku => {
-  // Kalau udah ada di ISI_BUKU (Alice & Paradise Lost), jangan ditimpa
-  if (ISI_BUKU[buku.judul]) return;
-
-  // Kalau belum ada, bikinin 27 bab yang BEDA per bab, dari deskripsi bukunya sendiri
-  let isiBaru = [];
-  for (let i = 0; i < 27; i++) {
-    isiBaru.push(
-      `BAB ${i+1} - ${buku.judul}: ${TEMA_27[i]}. ` +
-      `${buku.deskripsi} ` +
-      `Di bab ini kita bengong sebentar dan mikirin ${TEMA_27[i].toLowerCase()} lewat kisah ${buku.judul}. ` +
-      `Bukan tentang ngejar jawaban, tapi tentang berani diem dan dengerin diri sendiri. ` +
-      `Kalau lu baca ini pelan-pelan, lu bakal nemu satu kalimat yang nempel di kepala lu hari ini.`
-    );
-  }
-  ISI_BUKU[buku.judul] = isiBaru;
-});
         daftarBuku.forEach(b => { if (!b.kategori) b.kategori = "Novel Klasik"; });
 
 
-     // ISI 27 BAB - 1 bab = 1 teks utuh, jangan dipotong pakai slice
-daftarBuku.forEach(buku => {
-    buku.bab = [];
-    let isiPerBab = ISI_BUKU[buku.judul] || [];
-    for (let i = 0; i < 27; i++) {
-        let teksBab = isiPerBab[i] || `BAB ${i+1} - ${buku.judul} - Belum diisi.`;
-        buku.bab.push({
-            judulBab: "Bab " + (i+1),
-            judul: "Bab " + (i+1) + " - " + buku.judul,
-            isiBab: teksBab,
-            isi: teksBab,
-            menit: 3
+        // AUTO PECAH JADI 27 BAB - Jangan nulis manual lagi
+        daftarBuku.forEach(buku => {
+            buku.bab = [];
+            let total = buku.isi.length;
+            let perBab = Math.ceil(total / 27);
+            for (let i = 1; i <= 27; i++) {
+                let potong = buku.isi.slice((i - 1) * perBab, i * perBab) || "Bab " + i + " - " + buku.judul;
+                buku.bab.push({
+                    judulBab: "Bab " + i,
+                    judul: "Bab " + i + " - " + buku.judul,
+                    isiBab: potong,
+                    isi: potong,
+                    menit: 3
+                });
+            }
+            buku.totalBab = 27;
         });
-    }
-    buku.totalBab = 27;
-});
         // FIX UNDEFINED - Bikin semua nama field ada
         daftarBuku.forEach(buku => {
             // Biar deskripsi gak undefined - isi semua variasi nama
@@ -687,6 +614,84 @@ daftarBuku.forEach(buku => {
             "Temen yang beneran dengerin", "Hidup itu bukan lomba", "Apa yang bakal lu sesali di umur 80?",
             "Pulang ke diri sendiri"
         ];
+        // ISI_BUKU - Alice + Paradise Lost full, sisanya auto dari TEMA_27
+const ISI_BUKU = {
+  "Alice's Adventures in Wonderland": [
+    "BAB 1 - Alice bosan duduk di pinggir sungai. Tiba-tiba Kelinci Putih lewat pakai jas dan bawa jam saku. Alice penasaran dan ngejar kelinci itu sampai jatuh ke lubang yang dalam.",
+    "BAB 2 - Alice mendarat di tumpukan daun kering. Dia liat lorong panjang dengan banyak pintu kecil. Dia minum ramuan MINUM AKU dan badannya mengecil.",
+    "BAB 3 - Karena terlalu kecil Alice tidak bisa ambil kunci emas. Dia makan kue MAKAN AKU dan badannya membesar sampai mentok langit-langit. Dia menangis dan air matanya jadi genangan.",
+    "BAB 4 - Kelinci Putih menyuruh Alice ambil sarung tangan. Alice minum lagi dan mengecil sampai hampir tenggelam di air matanya sendiri. Dia bertemu Tikus yang juga berenang.",
+    "BAB 5 - Alice dan Tikus sampai di daratan bersama hewan lain. Mereka lomba lari keliling untuk mengeringkan badan. Tikus cerita sejarahnya tapi Alice malah bahas kucing Dinah.",
+    "BAB 6 - Alice bertemu Ulat di atas jamur. Ulat terus tanya SIAPA KAMU. Ulat kasih tau satu sisi jamur bikin besar, sisi lain bikin kecil.",
+    "BAB 7 - Alice coba gigit jamur sedikit-sedikit. Lehernya memanjang sampai dikira ular oleh merpati. Akhirnya dia bisa balik ke ukuran normal.",
+    "BAB 8 - Alice sampai di rumah Duchess. Duchess gendong bayi sambil masak sup lada yang pedas. Bayi itu berubah jadi babi kecil dan lari. Alice melepas babi itu.",
+    "BAB 9 - Alice bertemu Kucing Cheshire yang bisa hilang tinggal senyumnya. Kucing itu nunjukin jalan ke Mad Hatter dan March Hare. Alice pilih ke pesta teh.",
+    "BAB 10 - Di pesta teh ada Mad Hatter, March Hare, dan Dormouse tidur. Waktu di sana berhenti jam 6 sore selamanya. Alice pergi karena pestanya terlalu gila.",
+    "BAB 11 - Alice liat tukang kebun kartu ngecat mawar putih jadi merah. Mereka takut dihukum Ratu Hati. Rombongan Ratu datang dengan trompet.",
+    "BAB 12 - Ratu Hati suka teriak PENGGAL KEPALANYA. Alice diajak main kroket pake flamingo dan landak. Permainannya kacau tapi Alice tetap tenang.",
+    "BAB 13 - Kucing Cheshire muncul dan bikin Ratu marah. Ratu suruh penggal Kucing tapi algojo bingung karena cuma ada kepala. Kucing menghilang sendiri.",
+    "BAB 14 - Ratu ajak Alice ketemu Gryphon dan Mock Turtle di pantai. Mock Turtle sedih karena dulu dia bukan kura-kura. Mereka cerita sekolah di bawah laut.",
+    "BAB 15 - Mock Turtle cerita sekolahnya ngajarin pelajaran aneh. Gurunya kura-kura tua. Alice dengerin sambil bingung tapi terhibur.",
+    "BAB 16 - Mock Turtle dan Gryphon ajak Alice liat tarian lobster. Mereka cerita pesta dansa di laut. Gryphon ingat ada sidang yang harus dihadiri Alice.",
+    "BAB 17 - Alice lari ke istana untuk sidang. Knave of Hearts dituduh curi kue tart. Saksi-saksinya aneh dan tidak nyambung. Ratu minta hukuman sebelum sidang selesai.",
+    "BAB 18 - Saksi pertama Mad Hatter bawa teh dan roti. Dia ngomong ngalor-ngidul tentang jam. Ratu marah dan suruh dia pergi.",
+    "BAB 19 - Saksi berikutnya juru masak Duchess bawa sup lada. Semua orang bersin karena bau lada. Alice yakin sidang ini tidak adil.",
+    "BAB 20 - Alice dipanggil jadi saksi. Dia tidak tahu apa-apa tentang kue tart. Ratu paksa Alice bersaksi. Alice mulai membesar karena makan jamur di sakunya.",
+    "BAB 21 - Badan Alice membesar sampai penuhi ruang sidang. Kartu prajurit panik dan jatuh. Ratu teriak PENGGAL KEPALANYA. Alice bilang Ratu hanya setumpuk kartu.",
+    "BAB 22 - Semua kartu terbang ke arah Alice. Alice menepis kartu sambil tutup mata. Tiba-tiba suara hilang dan angin sepoi terasa. Alice buka mata dan masih duduk di pinggir sungai.",
+    "BAB 23 - Kakak Alice nepuk pundaknya dan tanya kenapa melamun. Daun jatuh di pangkuan Alice. Alice sadar semua itu cuma mimpi tapi terasa nyata.",
+    "BAB 24 - Alice ceritain mimpinya ke kakaknya, dari Kelinci Putih sampai Ratu Hati. Kakaknya tertawa dan bilang mimpi Alice aneh tapi seru.",
+    "BAB 25 - Sore datang dan kakak Alice tutup bukunya. Alice masih mikirin Kucing Cheshire. Dia belajar rasa penasaran bisa bawa ke tempat tak terduga.",
+    "BAB 26 - Di jalan pulang Alice mikirin Mad Hatter dan pesta teh yang tidak selesai. Dia mikir mungkin semua orang di Wonderland hanya takut dan kesepian.",
+    "BAB 27 - Sampai di rumah Alice nulis mimpinya di diary. Dia tutup buku dan janji akan jaga rasa penasarannya. Wonderland bukan cuma mimpi tapi pengingat kalau dunia akan ajaib kalau kita berani bengong."
+  ],
+  "Paradise Lost": [
+    "BAB 1 - Tuhan menciptakan surga yang terang dan damai. Lucifer adalah malaikat paling terang. Namun Lucifer sombong dan merasa layak disembah seperti Tuhan.",
+    "BAB 2 - Setan jatuh ke lautan api yang gelap. Dia bangun dengan tubuh hangus tapi hati penuh dendam. Dia kumpulkan pasukannya dan bangun istana Pandemonium.",
+    "BAB 3 - Setan adakan rapat besar di Pandemonium. Para iblis debat cara balas dendam. Akhirnya Setan usul merusak ciptaan baru Tuhan yaitu manusia.",
+    "BAB 4 - Setan terbang melewati kegelapan tak berujung. Dia bertemu Dosa dan Kematian yang jaga gerbang neraka. Dengan tipu daya dia berhasil lewat.",
+    "BAB 5 - Tuhan melihat dari surga dan tahu rencana Setan. Anak Tuhan menawarkan diri untuk menebus manusia kelak. Tuhan menerima pengorbanan itu.",
+    "BAB 6 - Adam dan Hawa bangun di pagi indah di Eden. Malaikat Raphael datang dan peringatkan mereka tentang Setan. Raphael ceritakan pemberontakan Lucifer.",
+    "BAB 7 - Raphael ceritakan perang di surga tiga hari. Malaikat Michael pimpin pasukan Tuhan lawan Lucifer. Lucifer kalah dan dilempar dari surga.",
+    "BAB 8 - Setelah Raphael pergi Adam dan Hawa diskusi pekerjaan. Hawa ingin kerja sendiri di kebun berbeda. Adam ragu tapi Hawa yakinkan dia bisa jaga diri.",
+    "BAB 9 - Setan menyusup ke Eden dan masuk ke tubuh ular. Ular itu hewan paling licik dan cantik. Setan tunggu Hawa datang sendirian.",
+    "BAB 10 - Hawa kaget karena ular bisa bicara. Ular bilang dia bisa bicara karena makan buah dari pohon itu. Ular bujuk Hawa untuk coba buahnya.",
+    "BAB 11 - Ular terus bujuk dan bilang Tuhan hanya takut manusia jadi sama seperti Dia. Hawa akhirnya ambil buah itu dan memakannya. Hawa bawa buah itu untuk Adam.",
+    "BAB 12 - Adam liat Hawa datang dengan buah terlarang. Adam tahu itu buah yang dilarang. Tapi karena cinta besar ke Hawa Adam ikut makan buah itu.",
+    "BAB 13 - Sore hari Tuhan berjalan di taman dan manggil Adam. Adam sembunyi karena malu. Adam mengaku sudah makan buah terlarang karena diberi Hawa.",
+    "BAB 14 - Tuhan hukum ular untuk merayap di tanah selamanya. Kepada Hawa Tuhan bilang dia akan sakit saat melahirkan. Kepada Adam tanah akan sulit ditanami.",
+    "BAB 15 - Tuhan buatkan pakaian dari kulit binatang untuk Adam dan Hawa. Adam dan Hawa diusir keluar dari Eden. Gerbang Eden dijaga malaikat dengan pedang api.",
+    "BAB 16 - Di luar Eden dunia terasa keras dan dingin. Adam harus cangkul tanah penuh duri. Hawa belajar masak dan urus rumah. Mereka saling menguatkan.",
+    "BAB 17 - Setan kembali ke neraka dan banggakan keberhasilannya. Tapi begitu sampai Setan dan pasukannya berubah jadi ular yang mendesis. Kemenangannya hanya sementara.",
+    "BAB 18 - Adam merenung tentang apa yang terjadi. Dia merasa bersalah karena tidak jaga Hawa. Hawa juga merasa bersalah. Mereka berdoa dan minta ampun.",
+    "BAB 19 - Waktu berlalu dan Hawa melahirkan Kain. Kemudian lahir Habel. Keluarga kecil itu mulai bangun kehidupan baru di luar Eden.",
+    "BAB 20 - Kain dan Habel tumbuh dengan sifat berbeda. Kain jadi petani Habel jadi gembala. Tuhan terima persembahan Habel tapi tidak terima persembahan Kain. Kain marah dan iri.",
+    "BAB 21 - Tuhan peringatkan Kain untuk kuasai amarahnya. Tapi Kain tidak dengerin dan ajak Habel ke ladang. Di ladang itu Kain membunuh Habel.",
+    "BAB 22 - Adam dan Hawa berduka karena kehilangan Habel. Di tengah duka Tuhan beri mereka anak lagi bernama Set. Set jadi harapan baru.",
+    "BAB 23 - Bertahun-tahun kemudian Adam jadi tua. Dia ceritakan semua kisahnya ke anak cucunya. Dia pesan agar mereka tidak ulang kesalahan yang sama.",
+    "BAB 24 - Malaikat Michael datang lagi dan tunjukkan penglihatan tentang masa depan. Adam liat banjir Abraham Musa dan Daud. Adam juga liat kelahiran penyelamat.",
+    "BAB 25 - Michael tunjukkan penyelamat itu akan menderita demi manusia. Adam paham kasih Tuhan lebih besar dari dosa manusia.",
+    "BAB 26 - Adam dan Hawa menatap kembali ke arah Eden dari kejauhan. Gerbang Eden masih dijaga pedang api. Mereka genggam tangan erat.",
+    "BAB 27 - Di akhir hidupnya Adam tutup mata dengan damai. Kisah Paradise Lost ajarkan sombong menghancurkan Lucifer godaan menjatuhkan manusia tapi kasih Tuhan selalu lebih besar."
+  ]
+};
+// AUTO ISI 11 BUKU LAIN - ditaro SESUDAH TEMA_27, pakai TEMA_27 yang sudah ada, tidak bikin const baru
+daftarBuku.forEach(function(buku){
+  if(ISI_BUKU[buku.judul]) return;
+  var isiBaru=[];
+  for(var i=0;i<27;i++){
+    isiBaru.push("BAB "+(i+1)+" - "+buku.judul+": "+TEMA_27[i]+". "+buku.deskripsi+" Di bab ini kita bengong sebentar dan mikirin tema ini lewat kisah "+buku.judul+".");
+  }
+  ISI_BUKU[buku.judul]=isiBaru;
+});
+// PASANG ISI_BUKU KE BAB
+daftarBuku.forEach(function(buku){
+  var arr=ISI_BUKU[buku.judul]||[];
+  for(var i=0;i<27;i++){
+    var teksBab=arr[i]||("BAB "+(i+1)+" - "+buku.judul+" - Belum diisi.");
+    if(buku.bab && buku.bab[i]){ buku.bab[i].isiBab=teksBab; buku.bab[i].isi=teksBab; buku.bab[i].teks=teksBab; }
+  }
+});
         // GANTI TOTAL ISI_ASLI JADI INI
         const ISI_ASLI = {};
         const JUDUL_BAB_TEMPLATE = [
@@ -705,11 +710,11 @@ daftarBuku.forEach(buku => {
                 let teksPanjang = `
 BAB ${b + 1}: ${judulBab} - ${judul}
 
-Di sebuah sudut Bengong.id, kisah ${judul} mulai terasa nyata. ${"Cerita ini membawa kita menyelami makna tentang waktu, sepi, dan keberanian untuk tetap diam di tengah dunia yang berisik. ".repeat(3)}
+Di sebuah sudut Bengong.id, kisah ${judul} mulai terasa nyata. ${"Cerita ini membawa kita menyelami makna tentang waktu, sepi, dan keberanian untuk tetap diam di tengah dunia yang berisik. "(3)}
 
 Pagi itu, tokoh utama menatap jam dinding ruang jagapintu. Detik berdetak, tapi hati masih bengong. "Kadang kita tidak butuh jawaban cepat, kita hanya butuh ruang untuk bernafas," gumamnya pelan. Kisah ${judul} mengajarkan itu.
 
-Perjalanan di Bab ${b + 1} ini bukan tentang seberapa cepat selesai, tapi seberapa dalam kita memahami. ${"Setiap halaman adalah jeda. Setiap jeda adalah doa yang tidak diucapkan. ".repeat(2)}
+Perjalanan di Bab ${b + 1} ini bukan tentang seberapa cepat selesai, tapi seberapa dalam kita memahami. ${"Setiap halaman adalah jeda. Setiap jeda adalah doa yang tidak diucapkan. "(2)}
 
 Jika kamu membaca ini di jam ${new Date().getHours()}:00, ingat: kamu tidak sendirian. Ada ribuan orang di Bengong.id yang juga sedang membaca bab yang sama, merasakan hal yang sama.
 
@@ -733,7 +738,7 @@ Lanjutkan ke halaman berikutnya, tarik nafas, dan biarkan kata-kata ini menemani
             // Versi simpel: generate 27 string panjang
             let hasil = [];
             for (let b = 0; b < 27; b++) {
-                let base = `BAB ${b + 1}: ${JUDUL_BAB_TEMPLATE[b]} - ${judul}. ` + `Ini adalah isi buku ${judul}. Kisah tentang bengong, jeda, dan menemukan makna di ruang yang sepi. `.repeat(40);
+                let base = `BAB ${b + 1}: ${JUDUL_BAB_TEMPLATE[b]} - ${judul}. ` + `Ini adalah isi buku ${judul}. Kisah tentang bengong, jeda, dan menemukan makna di ruang yang sepi. `(40);
                 hasil.push(base);
             }
             return hasil;
@@ -755,18 +760,9 @@ Lanjutkan ke halaman berikutnya, tarik nafas, dan biarkan kata-kata ini menemani
                 b.isi = teks;
                 b.teks = teks;
                 b.konten = teks;
-            let paragraf = teks.split("\n\n").filter(p => p.trim() !== "");
-// Kalau gak ada \n\n, bagi per kalimat biar tetep jadi 3 halaman
-if (paragraf.length < 3) {
-  let kalimat = teks.split(/(?<=[.!?])\s+/).filter(s => s.trim() !== "");
-  let perHal = Math.ceil(kalimat.length / 3);
-  paragraf = [
-    kalimat.slice(0, perHal).join(" "),
-    kalimat.slice(perHal, perHal*2).join(" "),
-    kalimat.slice(perHal*2).join(" ")
-  ];
-}
-b.halaman = [paragraf[0] || "", paragraf[1] || "", paragraf[2] || ""];
+                let _par = teks.split("\n\n").filter(function(p){return p.trim()!=="";});
+if(_par.length<3){ var _kal=teks.split(/(?<=[.!?])\s+/).filter(function(s){return s.trim()!=="";}); var _per=Math.ceil(_kal.length/3); _par=[_kal.slice(0,_per).join(" "), _kal.slice(_per,_per*2).join(" "), _kal.slice(_per*2).join(" ")]; }
+b.halaman = [_par[0]||"", _par[1]||"", _par[2]||""];
             });
         });
 
