@@ -786,11 +786,11 @@ Lanjutkan ke halaman berikutnya, tarik nafas, dan biarkan kata-kata ini menemani
             }
 
             const bab = b.bab[babAktif];
-            let isi = (bab.halaman && bab.halaman[halamanAktif]) ? bab.halaman[halamanAktif] : (bab.isiBab || bab.isi || b.isi).slice(0, 1200);
+          let isi = (bab.halaman && bab.halaman[halamanAktif]) ? bab.halaman[halamanAktif] : "Bab " + (babAktif+1) + " - Hal " + (halamanAktif+1) + "\n\n" + (bab.isiBab || bab.isi || b.isi || "");
 
             document.getElementById('judulBaca').innerText = b.judul;
             document.getElementById('penulisBaca').innerText = b.penulis;
-            document.getElementById('judulBab').innerText = `${bab.judulBab || 'Bab ' + (babAktif + 1)} - Hal ${halamanAktif + 1}/${bab.halaman.length}`;
+           document.getElementById('judulBab').innerText = `${bab.judulBab || 'Bab ' + (babAktif + 1)} - Hal ${halamanAktif + 1}/${(bab.halaman ? bab.halaman.length : 3)}`;
             document.getElementById('infoBaca').innerText = `Bab ${babAktif + 1}/27 • Hal ${halamanAktif + 1}/${bab.halaman.length} • Paket ${huruf}`;
             document.getElementById('isiBaca').innerText = isi;
 
