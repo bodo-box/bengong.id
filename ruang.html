@@ -600,7 +600,14 @@ const TEMA_27 = [
   "Temen yang beneran dengerin", "Hidup itu bukan lomba", "Apa yang bakal lu sesali di umur 80?",
   "Pulang ke diri sendiri"
 ];
-
+daftarBuku.forEach(buku => {
+  if (ISI_BUKU[buku.judul]) return;
+  var isiBaru = [];
+  for (var i = 0; i < 27; i++) {
+    isiBaru.push("BAB " + (i+1) + " - " + buku.judul + ": " + TEMA_27[i] + ". " + buku.deskripsi + " Di bab ini kita bengong sebentar dan mikirin tema ini lewat kisah " + buku.judul + ".");
+  }
+  ISI_BUKU[buku.judul] = isiBaru;
+});
 daftarBuku.forEach(buku => {
   // Kalau udah ada di ISI_BUKU (Alice & Paradise Lost), jangan ditimpa
   if (ISI_BUKU[buku.judul]) return;
