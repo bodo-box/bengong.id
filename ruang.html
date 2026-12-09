@@ -558,23 +558,23 @@ function playMusik(jenis) {
 
 
         // AUTO PECAH JADI 27 BAB - Jangan nulis manual lagi
-        daftarBuku.forEach(buku => {
+      daftarBuku.forEach(buku => {
     buku.bab = [];
     let total = buku.isi.length;
     let perBab = Math.ceil(total / 27);
     for (let i = 1; i <= 27; i++) {
         let potong = buku.isi.slice((i - 1) * perBab, i * perBab) || "Bab " + i + " - " + buku.judul;
         let perHal = Math.ceil(potong.length / 3);
+        // INI KUNCINYA: Kasih kepala beda tiap Halaman, biar gak keliatan ngulang
+        let hal1 = `Bab ${i} - Hal 1 | ${buku.judul}\n\n` + potong.slice(0, perHal);
+        let hal2 = `Bab ${i} - Hal 2 | ${buku.judul}\n\n` + potong.slice(perHal, perHal * 2);
+        let hal3 = `Bab ${i} - Hal 3 | ${buku.judul}\n\n` + potong.slice(perHal * 2);
         buku.bab.push({
             judulBab: "Bab " + i,
             judul: "Bab " + i + " - " + buku.judul,
             isiBab: potong,
             isi: potong,
-            halaman: [
-                potong.slice(0, perHal),
-                potong.slice(perHal, perHal * 2),
-                potong.slice(perHal * 2)
-            ],
+            halaman: [hal1, hal2, hal3],
             menit: 3
         });
     }
