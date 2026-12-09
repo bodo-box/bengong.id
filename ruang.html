@@ -442,80 +442,31 @@
                 document.getElementById('countBakar').innerText = 'Kamu udah bakar ' + c + ' beban.';
             }, 1200);
         }
-        let audioCtx = null;
-let hujanNode = null;
-let lofiTimer = null;
+    let audioEl = null;
 
 function stopMusik() {
-    if (hujanNode) { try { hujanNode.stop(); } catch(e){} hujanNode = null; }
-    if (lofiTimer) { clearInterval(lofiTimer); lofiTimer = null; }
+    if (audioEl) { audioEl.pause(); audioEl.currentTime = 0; audioEl = null; }
+    if (typeof hujanNode !== 'undefined' && hujanNode) { try{hujanNode.stop();}catch(e){} hujanNode = null; }
+    if (typeof lofiTimer !== 'undefined' && lofiTimer) { clearInterval(lofiTimer); lofiTimer = null; }
 }
 
-async function playMusik(jenis) {
+function playMusik(jenis) {
     stopMusik();
     if (jenis === 'hening' || jenis === 'stop') return;
 
-    // 1. Bikin ctx CUMA SEKALI, jangan tiap klik bikin baru
-    if (!audioCtx) {
-        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    }
+    let src = '';
+    if (jenis === 'hujan') src = 'hujan.mp3';
+    if (jenis === 'lofi') src = 'lofi.mp3';
 
-    // 2. INI KUNCI IPHONE: Tunggu sampe bener-bener jalan baru bikin suara
-    if (audioCtx.state === 'suspended') {
-        try { await audioCtx.resume(); } catch(e){}
-        document.getElementById('musikInfo').innerText = 'CTX: ' + audioCtx.state + ' | Jenis: ' + jenis;
-    }
+    audioEl = new Audio(src);
+    audioEl.loop = true;
+    audioEl.playsInline = true;
+    audioEl.preload = 'auto';
 
-    // 3. Unlock tambahan buat iPhone: bunyiin buffer kosong 0.01 detik
-    try {
-        let b = audioCtx.createBuffer(1, 1, audioCtx.sampleRate);
-        let s = audioCtx.createBufferSource();
-        s.buffer = b; s.connect(audioCtx.destination); s.start();
-    } catch(e){}
-
-    if (jenis === 'hujan') {
-        let bufferSize = audioCtx.sampleRate * 2;
-        let buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
-        let data = buffer.getChannelData(0);
-        for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
-
-        let noise = audioCtx.createBufferSource();
-        noise.buffer = buffer;
-        noise.loop = true;
-
-        let filter = audioCtx.createBiquadFilter();
-        filter.type = 'bandpass';
-        filter.frequency.value = 1200;
-        filter.Q.value = 0.5;
-
-        let gain = audioCtx.createGain();
-        gain.gain.value = 0.25;
-
-        noise.connect(filter); filter.connect(gain); gain.connect(audioCtx.destination);
-        noise.start();
-        hujanNode = noise;
-    }
-
-    if (jenis === 'lofi') {
-        let chords = [[57, 60, 64], [53, 57, 60], [48, 55, 60], [55, 59, 62]];
-        let idx = 0;
-        function mainChord() {
-            let chord = chords[idx % chords.length]; idx++;
-            chord.forEach((midi) => {
-                let osc = audioCtx.createOscillator();
-                osc.type = 'sine';
-                osc.frequency.value = 440 * Math.pow(2, (midi - 69) / 12);
-                let g = audioCtx.createGain();
-                g.gain.setValueAtTime(0, audioCtx.currentTime);
-                g.gain.linearRampToValueAtTime(0.12, audioCtx.currentTime + 0.1);
-                g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 3.5);
-                osc.connect(g); g.connect(audioCtx.destination);
-                osc.start(); osc.stop(audioCtx.currentTime + 3.6);
-            });
-        }
-        mainChord();
-        lofiTimer = setInterval(mainChord, 4000);
-    }
+    let p = audioEl.play();
+    if (p) p.catch(e => {
+        document.getElementById('musikInfo').innerText = 'Klik sekali lagi bro, iPhone lagi ngunci suara.';
+    });
 }
         document.getElementById('countBakar').innerText = 'Kamu udah bakar ' + (localStorage.getItem('bakarCount') || '0') + ' beban.';
 
