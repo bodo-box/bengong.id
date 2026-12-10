@@ -678,11 +678,16 @@ const ISI_BUKU = {
 // AUTO ISI 11 BUKU LAIN - ditaro SESUDAH TEMA_27, pakai TEMA_27 yang sudah ada, tidak bikin const baru
 daftarBuku.forEach(function(buku){
   if(ISI_BUKU[buku.judul]) return;
-  var isiBaru=[];
-  for(var i=0;i<27;i++){
-    isiBaru.push("BAB "+(i+1)+" - "+buku.judul+": "+TEMA_27[i]+". "+buku.deskripsi+" Di bab ini kita bengong sebentar dan mikirin tema ini lewat kisah "+buku.judul+".");
-  }
-  ISI_BUKU[buku.judul]=isiBaru;
+var isiBaru=[];
+var semua = (buku.deskripsi+" "+(buku.isi||"")).split(". ").filter(function(s){ return s.trim().length > 10; });
+if(sementara.length === 0) sementara = [buku.deskripsi];
+for(var i=0;i<27;i++){
+  var mulai = (i*2) % semua.length;
+  var potong = [];
+  for(var k=0;k<4;k++){ potong.push(semua[(mulai+k) % semua.length]); }
+  isiBaru.push("BAB "+(i+1)+" - "+buku.judul+": "+TEMA_27[i]+". "+potong.join(". ")+".");
+}
+ISI_BUKU[buku.judul]=isiBaru;
 });
 // PASANG ISI_BUKU KE BAB
 daftarBuku.forEach(function(buku){
