@@ -713,9 +713,7 @@ daftarBuku.forEach(function(buku){
       function buatIsiBuku(judul){ return ISI_BUKU[judul] || []; }
 
         // Auto isi semua buku
-        ["The Little Prince", "Alice in Wonderland", "Peter Pan", "Pinocchio", "The Wizard of Oz", "The Little Mermaid", "Cinderella", "Snow White", "Beauty and the Beast", "Aladdin", "Moby Dick", "Sherlock Holmes", "Bengong Diary"].forEach(j => {
-            if (!ISI_ASLI[j]) ISI_ASLI[j] = buatIsiBuku(j);
-        });
+      daftarBuku.forEach(b => { if (!ISI_ASLI[b.judul]) ISI_ASLI[b.judul] = buatIsiBuku(b.judul); });
         daftarBuku.forEach(buku => {
             buku.deskripsi = CERITA_KHAS[buku.judul] || buku.deskripsi;
             buku.sinopsis = buku.deskripsi;
@@ -728,9 +726,11 @@ daftarBuku.forEach(function(buku){
                 b.isi = teks;
                 b.teks = teks;
                 b.konten = teks;
-                let _par = teks.split("\n\n").filter(function(p){return p.trim()!=="";});
-if(_par.length<3){ var _kal=teks.split(/(?<=[.!?])\s+/).filter(function(s){return s.trim()!=="";}); var _per=Math.ceil(_kal.length/3); _par=[_kal.slice(0,_per).join(" "), _kal.slice(_per,_per*2).join(" "), _kal.slice(_per*2).join(" ")]; }
-b.halaman = [_par[0]||"", _par[1]||"", _par[2]||""];
+              let _par = teks.split("\n\n").filter(function(p){return p.trim()!=="";});
+let _header = _par[0]||"";
+let _body = _par.slice(1);
+if(_body.length<3){ var _kal=teks.split(/(?<=[.!?])\s+/).filter(function(s){return s.trim()!=="";}); var _per=Math.ceil(_kal.length/3); _body=[_kal.slice(0,_per).join(" "), _kal.slice(_per,_per*2).join(" "), _kal.slice(_per*2).join(" ")]; _header=""; }
+b.halaman = [(_header+"\n\n"+(_body[0]||"")).trim(), _body[1]||"", _body[2]||""];
             });
         });
 
