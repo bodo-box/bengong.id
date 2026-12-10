@@ -679,13 +679,15 @@ const ISI_BUKU = {
 daftarBuku.forEach(function(buku){
   if(ISI_BUKU[buku.judul]) return;
 var isiBaru=[];
-var semua = (buku.deskripsi+" "+(buku.isi||"")).split(". ").filter(function(s){ return s.trim().length > 10; });
-if(sementara.length === 0) sementara = [buku.deskripsi];
+var pembuka = ["Di bab ini kita berhenti sejenak", "Bab ini dimulai dengan rasa penasaran", "Kali ini ceritanya melambat", "Di titik ini kita diajak diam dulu", "Bab ini dibuka dengan pertanyaan kecil"];
+var tengah = ["tokohnya mulai sadar kalau yang dia kejar bukan musuh, tapi dirinya sendiri", "yang tadinya kelihatan lucu, pelan-pelan jadi sedih", "dunia di sekitarnya terasa lebih sepi dari biasanya", "dia mulai ngerti kenapa dia terus jalan walau capek", "semua yang dia kira penting, ternyata cuma lewat"];
+var penutup = ["Dan di akhir bab ini, dia belum menang, tapi dia sudah tidak takut lagi.", "Bab ini ditutup tanpa jawaban, cuma dengan napas yang lebih lega.", "Dia melanjutkan jalan, dengan langkah yang lebih pelan tapi lebih yakin.", "Tidak ada yang berubah di luar, tapi di dalam dirinya ada yang bergeser.", "Cerita berhenti di sini, tapi pikirannya jalan terus."];
 for(var i=0;i<27;i++){
-  var mulai = (i*2) % semua.length;
-  var potong = [];
-  for(var k=0;k<4;k++){ potong.push(semua[(mulai+k) % semua.length]); }
-  isiBaru.push("BAB "+(i+1)+" - "+buku.judul+": "+TEMA_27[i]+". "+potong.join(". ")+".");
+  var tema = TEMA_27[i];
+  var p1 = pembuka[i % 5] + " tentang " + tema + " lewat kisah " + buku.judul + ". Bab ke-" + (i+1) + " ini bukan soal menang atau kalah, tapi soal kenapa kita masih bertahan.";
+  var p2 = "Di tengah bab ini, " + tengah[i % 5] + ". Tema " + tema + " jadi terasa nyata di sini, bukan cuma kata-kata, tapi lewat pilihan kecil yang dibuat tokohnya.";
+  var p3 = penutup[i % 5] + " Itulah " + tema + " versi bab ke-" + (i+1) + " dari " + buku.judul + ".";
+  isiBaru.push("BAB "+(i+1)+" - "+buku.judul+": "+tema+".\n\n"+p1+"\n\n"+p2+"\n\n"+p3);
 }
 ISI_BUKU[buku.judul]=isiBaru;
 });
