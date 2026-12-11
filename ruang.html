@@ -293,23 +293,23 @@
                     BENGONG.ID</p>
             </div>
         </div>
-        <div class="card">
-            <h3>📚 Buku Bengong</h3>
-            <p id="infoJatahBuku" style="color:#FFD700;font-size:13px;font-weight:700"></p>
-            <div id="listBuku"></div>
+       <div class="card">
+  <h3>📚 Jembatan 15 Buku</h3>
+  <p style="color:#aaa;font-size:13px">Bengong.id cuma jembatan. Bukunya dibaca di Gutenberg, gratis.</p>
+  <p id="infoJatahBuku" style="color:#FFD700;font-size:13px;font-weight:700"></p>
 
-            <div id="areaBaca" style="display:none;background:#111;border-radius:12px;padding:14px;margin-top:14px">
-                <h3 id="judulBaca"></h3>
-                <p id="penulisBaca" style="color:#FFD700;font-size:13px"></p>
-                <p id="infoBaca" style="color:#aaa;font-size:12px"></p>
-                <div id="listBab" style="display:flex;gap:6px;flex-wrap:wrap"></div>
-                <h4 id="judulBab" style="color:#FFD700"></h4>
-                <p id="isiBaca" style="color:#ddd;font-size:14px;line-height:1.7;white-space:pre-line"></p>
-                <div style="display:flex;gap:8px"><button class="btn-abu" onclick="babSebelumnya()">←
-                        Sebelumnya</button><button class="btn-kuning" onclick="babBerikutnya()">Berikutnya →</button>
-                </div><button class="btn-abu" onclick="tutupBaca()" style="margin-top:8px">← Tutup</button>
-            </div>
-        </div>
+  <!-- GALERI PELAN 1 PER 1 - UTAMA -->
+  <div id="jembatanSatu" style="background:#111;border:1px solid #FFD700;border-radius:16px;padding:18px;text-align:center"></div>
+  <div style="display:flex;gap:8px;margin-top:10px">
+    <button class="btn-abu" style="flex:1" onclick="jembatanPrev()">← Sebelumnya</button>
+    <button class="btn-kuning" style="flex:1" onclick="jembatanNext()">Berikutnya →</button>
+  </div>
+  <p id="jembatanInfo" style="color:#888;font-size:12px;text-align:center"></p>
+
+  <button class="btn-abu" style="width:100%;margin-top:6px" onclick="toggleSemua()">Lihat Semua 15</button>
+  <div id="jembatanSemua" style="display:none"></div>
+  <p style="color:#666;font-size:11px;margin-top:10px">Klik Baca, kebuka tab baru ke gutenberg.org. Balik lagi ke sini buat nulis di Catatan Bengong.</p>
+</div>
 
         <div class="card">
             <h3>✍️ Catatan Bengong</h3><textarea id="catatan" placeholder="Tulis di sini..."></textarea><br><br><button
@@ -1283,6 +1283,57 @@ b.halaman = [(_header+"\n\n"+(_body[0]||"")).trim(), _body[1]||"", _body[2]||""]
     }
   }, 1000);
 })();
+</script>
+    <script>
+// BENGONG.ID - JEMBATAN 15 BUKU - FINAL KUNCI 100%
+// Kita TIDAK simpan isi buku. Cuma judul + 1 kata kunci + link ke Gutenberg.
+const JEMBATAN = [
+  {judul:"The Prophet", penulis:"Kahlil Gibran", kata:"Makna Hidup", link:"https://www.gutenberg.org/ebooks/58585"},
+  {judul:"White Nights", penulis:"Fyodor Dostoevsky", kata:"Sepi", link:"https://www.gutenberg.org/ebooks/36034"},
+  {judul:"Tao Te Ching", penulis:"Lao Tzu", kata:"Mengalir", link:"https://www.gutenberg.org/ebooks/216"},
+  {judul:"Letters to a Young Poet", penulis:"Rainer Maria Rilke", kata:"Galau", link:"https://poetryintranslation.com"},
+  {judul:"Meditations", penulis:"Marcus Aurelius", kata:"Diam", link:"https://www.gutenberg.org/ebooks/2680"},
+  {judul:"What Men Live By", penulis:"Leo Tolstoy", kata:"Memberi", link:"https://www.gutenberg.org/ebooks/2723"},
+  {judul:"Walden", penulis:"Henry David Thoreau", kata:"Sederhana", link:"https://www.gutenberg.org/ebooks/205"},
+  {judul:"Death of Ivan Ilyich", penulis:"Leo Tolstoy", kata:"Sadar Mati", link:"https://www.gutenberg.org/ebooks/9830"},
+  {judul:"Hamlet", penulis:"William Shakespeare", kata:"Ragu", link:"https://www.gutenberg.org/ebooks/1524"},
+  {judul:"War and Peace", penulis:"Leo Tolstoy", kata:"Hidup", link:"https://www.gutenberg.org/ebooks/2600"},
+  {judul:"Pride and Prejudice", penulis:"Jane Austen", kata:"Ego", link:"https://www.gutenberg.org/ebooks/1342"},
+  {judul:"Paradise Lost", penulis:"John Milton", kata:"Jatuh", link:"https://www.gutenberg.org/ebooks/20"},
+  {judul:"Alice in Wonderland", penulis:"Lewis Carroll", kata:"Aneh", link:"https://www.gutenberg.org/ebooks/11"},
+  {judul:"Don Quixote", penulis:"Miguel de Cervantes", kata:"Mimpi", link:"https://www.gutenberg.org/ebooks/996"},
+  {judul:"The Metamorphosis", penulis:"Franz Kafka", kata:"Asing", link:"https://www.gutenberg.org/ebooks/5200"},
+];
+let jembatanIdx = 0;
+function kartuJembatan(b,i){
+  return `<div style="background:#222;border:1px solid #333;border-radius:12px;padding:14px;margin:8px 0;text-align:left">
+    <b>${i+1}. ${b.judul} - ${b.penulis}</b><br>
+    <span style="color:#FFD700;font-size:13px"><i>${b.kata}</i></span><br><br>
+    <a href="${b.link}" target="_blank" rel="noopener" style="display:block;background:#FFD700;color:#000;text-align:center;text-decoration:none;border-radius:10px;padding:12px;font-weight:900">Baca di Gutenberg →</a>
+  </div>`;
+}
+function renderJembatan(){
+  const b = JEMBATAN[jembatanIdx];
+  document.getElementById('jembatanSatu').innerHTML = `<div style="font-size:12px;color:#888">Buku ${jembatanIdx+1} / 15</div><h3 style="margin:8px 0">${b.judul}</h3><p style="color:#aaa">${b.penulis}</p><p style="color:#FFD700;font-size:20px;font-weight:900"><i>${b.kata}</i></p><a href="${b.link}" target="_blank" rel="noopener" style="display:block;background:#FFD700;color:#000;text-decoration:none;border-radius:10px;padding:14px;font-weight:900">Baca di Gutenberg →</a>`;
+  document.getElementById('jembatanInfo').innerText = `Paket lu: ${JSON.parse(localStorage.getItem('bengongSesi')||'{}').paketHuruf || 'A'} • Jembatan 15 / 15 • Gak ada isi buku di sini, semua di Gutenberg`;
+}
+function jembatanNext(){ jembatanIdx = (jembatanIdx+1)%15; renderJembatan(); }
+function jembatanPrev(){ jembatanIdx = (jembatanIdx-1+15)%15; renderJembatan(); }
+function toggleSemua(){
+  const el = document.getElementById('jembatanSemua');
+  if(el.style.display==='none'){ el.style.display='block'; el.innerHTML = JEMBATAN.map(kartuJembatan).join(''); }
+  else el.style.display='none';
+}
+// MATIIN SISTEM BAB LAMA - BIAR GAK ADA LAGI TOMBOL BAB
+window.tampilkanBuku = renderJembatan;
+window.tampilkanBab = function(){};
+window.bukaBuku = function(){};
+window.pindahBab = function(){};
+window.babBerikutnya = function(){};
+window.babSebelumnya = function(){};
+window.halamanBerikutnya = function(){};
+window.halamanSebelumnya = function(){};
+renderJembatan();
 </script>
 </body>
 
