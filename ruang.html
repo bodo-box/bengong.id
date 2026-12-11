@@ -1268,6 +1268,27 @@ window.halamanBerikutnya = function(){};
 window.halamanSebelumnya = function(){};
 renderJembatan();
 </script>
+    <script>
+// TIMER V2 - SATU-SATUNYA TIMER
+(function(){
+  function getSesi(){ try{ return JSON.parse(localStorage.getItem('bengongSesi')||'{}'); }catch(e){ return {}; } }
+  let sesi = getSesi();
+  let kunci = (sesi.kunci||'').trim().toUpperCase();
+  let keyMulai = 'bengongMulai_' + kunci;
+  let mulai = localStorage.getItem(keyMulai);
+  if(!mulai){ mulai = String(Date.now()); localStorage.setItem(keyMulai, mulai); }
+  mulai = parseInt(mulai);
+  let durasi = sesi.durasiMenit || 120;
+  function tick(){
+    let el=document.getElementById('timerBengong'); if(!el) return;
+    let sisa = (mulai + durasi*60*1000) - Date.now();
+    if(sisa<=0){ el.innerText="00 : 00 : 00"; return; }
+    let j=Math.floor(sisa/3600000), m=Math.floor((sisa%3600000)/60000), d=Math.floor((sisa%60000)/1000);
+    el.innerText=String(j).padStart(2,'0')+" : "+String(m).padStart(2,'0')+" : "+String(d).padStart(2,'0');
+  }
+  tick(); setInterval(tick,1000);
+})();
+</script>
 </body>
 
 </html>
