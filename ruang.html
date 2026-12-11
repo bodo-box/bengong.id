@@ -1351,6 +1351,58 @@ renderJembatan();
   }catch(e){}
 })();
 </script>
+    <script>
+// BENGONG.ID - TIMER FINAL - AUTO MULAI, TIMPA SEMUA TIMER LAMA
+(function(){
+  function getSesi(){
+    try{ return JSON.parse(localStorage.getItem('bengongSesi')||'{}'); }catch(e){ return {}; }
+  }
+  function getHuruf(){
+    let s = getSesi();
+    let h = (s.paketHuruf || s.hurufPaket || '').toString().toUpperCase();
+    if(!h && s.kunci){
+      if(s.kunci.indexOf('-D-')!==-1) h='D';
+      else if(s.kunci.indexOf('-C-')!==-1) h='C';
+      else if(s.kunci.indexOf('-B-')!==-1) h='B';
+      else h='A';
+    }
+    return h || 'A';
+  }
+  function getDurasi(){
+    let s = getSesi();
+    if(s.durasiMenit) return s.durasiMenit;
+    let map = {A:120, B:180, C:300, D:43200, S:43200};
+    return map[getHuruf()] || 120;
+  }
+  // Kalo belum mulai, mulaiin sekarang juga
+  let s = getSesi();
+  if(!s.sudahMulai || !s.mulai){
+    s.mulai = Date.now();
+    s.sudahMulai = true;
+    s.durasiMenit = getDurasi();
+    localStorage.setItem('bengongSesi', JSON.stringify(s));
+  }
+  function tick(){
+    let sesi = getSesi();
+    let el = document.getElementById('timerBengong');
+    if(!el) return;
+    let selesai = sesi.mulai + (getDurasi()*60*1000);
+    let sisa = selesai - Date.now();
+    if(sisa <= 0){
+      el.innerText = "00 : 00 : 00";
+      alert("Waktu bengong lu habis bro!");
+      window.location.href = 'index.html';
+      return;
+    }
+    let jam = Math.floor(sisa/3600000);
+    let menit = Math.floor((sisa%3600000)/60000);
+    let detik = Math.floor((sisa%60000)/1000);
+    el.innerText = String(jam).padStart(2,'0')+" : "+String(menit).padStart(2,'0')+" : "+String(detik).padStart(2,'0');
+  }
+  tick();
+  setInterval(tick, 1000);
+})();
+</script>
 </body>
 
 </html>
