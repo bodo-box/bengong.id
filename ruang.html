@@ -182,7 +182,6 @@
                 <div id="timerBengong" style="font-size:32px;font-weight:900;color:#FFD700">--:--:--</div>
                 <div style="font-size:11px;color:#888">Sisa waktu bengong lu</div>
             </div>
-            <button id="btnMulai" class="btn-abu" style="width:100%;margin-top:10px;">MULAI BENGONG</button>
             <p><i>"Bengong adalah jalan menuju pembebasan."</i></p>
             <button class="btn-abu" onclick="logoutBengong()">Keluar / Kunci Kamar</button>
         </div>
@@ -342,7 +341,7 @@
 
             const sesiNow = JSON.parse(localStorage.getItem('bengongSesi') || '{}');
             const hurufNow = sesiNow.hurufPaket || 'A';
-            if (elPaket) elPaket.innerText = `${MAP_PAKET[hurufNow]?.nama || 'Paket A'} • Buku 13/13 kebuka`;
+            if (elPaket) elPaket.innerText = `${MAP_PAKET[hurufNow]?.nama || 'Paket A'} • Buku 15/15 kebuka`;
         }
 
         window.bukaBab = function (n) {
@@ -873,7 +872,7 @@ b.halaman = [(_header+"\n\n"+(_body[0]||"")).trim(), _body[1]||"", _body[2]||""]
             const namaPaket = namaPaketMap[huruf] || 'PAKET A - PEMULA';
 
             // INI KUNCINYA: SEMUA PAKET 13/13 BUKU KEBUKA
-            let jatah = 13;
+            let jatah = 15;
             document.getElementById('infoJatahBuku').innerText = `Paket lu: ${namaPaket} • Buku kebuka: 13 / 13`;
 
             let html = "";
@@ -1334,6 +1333,23 @@ window.babSebelumnya = function(){};
 window.halamanBerikutnya = function(){};
 window.halamanSebelumnya = function(){};
 renderJembatan();
+</script>
+    <script>
+// BENGONG.ID - AUTO MULAI, TANPA TOMBOL
+(function(){
+  try{
+    let sesi = JSON.parse(localStorage.getItem('bengongSesi')||'{}');
+    // Kalo belum pernah mulai, langsung mulai sekarang
+    if(!sesi.sudahMulai){
+      sesi.mulai = Date.now();
+      sesi.sudahMulai = true;
+      localStorage.setItem('bengongSesi', JSON.stringify(sesi));
+    }
+    // Hilangin tombol kalo masih ada sisa di file lama
+    let btn = document.getElementById('btnMulai');
+    if(btn) btn.remove();
+  }catch(e){}
+})();
 </script>
 </body>
 
