@@ -494,7 +494,18 @@
   let pinDariKunci = k.slice(-4);
   sesi.pin = pinDariKunci;
   sesi.sudahDaftar = true;
-
+// JANGAN RESET WAKTU KALO KUNCI SAMA - PERTAHANIN MULAI LAMA
+let lama = {};
+try{ lama = JSON.parse(localStorage.getItem('bengongSesi')||'{}'); }catch(e){}
+if(lama.kunci === sesi.kunci && lama.mulai){
+  // Kunci sama = login lagi, pake mulai yang lama, biar sisa waktu gak balik ke 2 jam
+  sesi.mulai = lama.mulai;
+  sesi.sudahMulai = true;
+} else {
+  // Kunci baru = beli baru, baru mulai dari 0
+  sesi.mulai = Date.now();
+  sesi.sudahMulai = true;
+}
   localStorage.setItem('bengongSesi', JSON.stringify(sesi));
   localStorage.setItem('bengong_kunci', k);
   localStorage.setItem('kodeBengong', k);
