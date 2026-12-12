@@ -408,91 +408,131 @@
 
     // === FIX: ISI LENGKAP SEMUA LINK FOOTER, JADI GAK KOSONG LAGI ===
    const INFO = {
-  'FAQ': "BENGONG.ID itu apa sih?\nTempat jeda buat yang capek mikir. Bukan medsos, bukan game, bukan tempat pamer. Di sini lo gak dituntut buat produktif, gak dikejar notif, gak dibanding-bandingin sama hidup orang lain. Lo cuma duduk, bengong, dan ngasih kepala lo istirahat sebentar.\n\nKenapa harus klik bulan / mata buat masuk?\nKarena bengong itu soal nemuin yang tersembunyi. Yang gak semua orang liat. Bulan itu pintu masuknya, mata itu cara buat liat ke dalam. Kalo lo nemu, berarti lo emang lagi butuh jeda.\n\nKuncinya dapet dari mana?\nDari waiting list, atau dari yang udah pegang kunci. Tiap kunci itu 1 kursi, 1 sesi bengong. Kalo kuncinya udah dipake, ya udah, gak bisa dipake rame-rame.\n\nPIN itu apa? PIN surat itu apa?\nPIN itu 4 angka terakhir dari kunci lo. Contoh: kunci lo BNG-D-10171, PIN-nya 0171. PIN yang sama ini yang ada di surat / bukti pesanan lo.\n\nKapan PIN-nya dipake?\nPas pertama kali abis beli dan masuk, lo GAK usah masukin PIN. Langsung masuk aja. PIN baru diminta pas kunjungan kedua dan seterusnya, buat mastiin yang masuk itu emang lo, bukan orang lain yang nemu kunci lo.\n\nKhusus Paket D gimana?\nPaket D itu paket paling lama: 30 hari (43200 menit) dan bisa buka semua 27 Bab full. PIN-nya sama aja, 4 angka terakhir dari kunci BNG-D-... lo. Jangan sampe kehapus suratnya, karena PIN-nya cuma ada di situ sama di kunci lo.\n\nPIN-nya lupa / suratnya hilang gimana?\nChat ke Contact Us, kasih 4 digit terakhir yang lo inget atau nama + nomor WA pas beli, nanti kami bantu cek. Jangan bikin kunci baru sebelum kami cek.\n\nTimer 23:59:59 itu apa?\nItu waktu bengong yang tersisa hari ini. Kalo abis, dia ngulang lagi besok. Bukan buat nakut-nakutin, tapi buat ngingetin: waktu buat diem itu terbatas, jangan dihabisin buat scroll doang.\n\nApa yang bisa dilakuin di dalam Ruang Bengong?\nBaca buku, dengerin hujan / lofi / hening, nulis, atau beneran bengong doang. Gak ada yang ngejar lo di dalam.\n\nBoleh keluar masuk lagi gak?\nBoleh, selama kunci lo masih aktif dan sesi lo belum abis. Kalo udah abis, lo harus ambil kunci baru.",
-  'Disclaimer': "Disclaimer"
-  'About Us': "Bengong.id adalah ruang digital buat berhenti sejenak. "Bengong adalah jalan menuju pembebasan.""
-  'Privacy': "Privacy Policy Bengong.id
+  'FAQ': `BENGONG.ID itu apa sih?
+Tempat jeda buat yang capek mikir. Bukan medsos, bukan game, bukan tempat pamer. Di sini lo gak dituntut buat produktif, gak dikejar notif, gak dibanding-bandingin sama hidup orang lain. Lo cuma duduk, bengong, dan ngasih kepala lo istirahat sebentar.
+
+Kenapa harus klik bulan / mata buat masuk?
+Karena bengong itu soal nemuin yang tersembunyi. Yang gak semua orang liat. Bulan itu pintu masuknya, mata itu cara buat liat ke dalam. Kalo lo nemu, berarti lo emang lagi butuh jeda.
+
+Kuncinya dapet dari mana?
+Dari waiting list, atau dari yang udah pegang kunci. Tiap kunci itu 1 kursi, 1 sesi bengong. Kalo kuncinya udah dipake, ya udah, gak bisa dipake rame-rame.
+
+PIN itu apa? PIN surat itu apa?
+PIN itu 4 angka terakhir dari kunci lo. Contoh: kunci lo BNG-D-10171, PIN-nya 0171. PIN yang sama ini yang ada di surat / bukti pesanan lo.
+
+Kapan PIN-nya dipake?
+Pas pertama kali abis beli dan masuk, lo GAK usah masukin PIN. Langsung masuk aja. PIN baru diminta pas kunjungan kedua dan seterusnya, buat mastiin yang masuk itu emang lo, bukan orang lain yang nemu kunci lo.
+
+Khusus Paket D gimana?
+Paket D itu paket paling lama: 30 hari (43200 menit) dan bisa buka semua 27 Bab full. PIN-nya sama aja, 4 angka terakhir dari kunci BNG-D-... lo. Jangan sampe kehapus suratnya, karena PIN-nya cuma ada di situ sama di kunci lo.
+
+PIN-nya lupa / suratnya hilang gimana?
+Chat ke Contact Us, kasih 4 digit terakhir yang lo inget atau nama + nomor WA pas beli, nanti kami bantu cek. Jangan bikin kunci baru sebelum kami cek.
+
+Timer 23:59:59 itu apa?
+Itu waktu bengong yang tersisa hari ini. Kalo abis, dia ngulang lagi besok. Bukan buat nakut-nakutin, tapi buat ngingetin: waktu buat diem itu terbatas, jangan dihabisin buat scroll doang.
+
+Apa yang bisa dilakuin di dalam Ruang Bengong?
+Baca buku, dengerin hujan / lofi / hening, nulis, atau beneran bengong doang. Gak ada yang ngejar lo di dalam.
+
+Boleh keluar masuk lagi gak?
+Boleh, selama kunci lo masih aktif dan sesi lo belum abis. Kalo udah abis, lo harus ambil kunci baru.`,
+
+  'Disclaimer': `Baca ini pelan-pelan ya, penting.
+
+Bengong.id BUKAN pengganti psikolog, psikiater, atau tenaga profesional.
+
+Bengong.id adalah ruang digital buat berhenti sejenak, nulis, dan baca. Kalau kamu merasa sangat tertekan, sedih berlarut-larut, atau punya pikiran untuk menyakiti diri sendiri, tolong segera cerita ke orang yang kamu percaya atau hubungi layanan bantuan profesional di kotamu.
+
+Kamu tidak sendirian.`,
+
+  'About Us': `Bengong.id adalah ruang digital buat berhenti sejenak.
+
+"Bengong adalah jalan menuju pembebasan."
+
+Bengong.id lahir dari rasa lelah karena harus selalu kuat. Tempat ini dibuat untuk kamu yang ingin berhenti sejenak, menuliskan isi hati, dan merasa tidak sendirian lagi.`,
+
+  'Privacy': `Privacy Policy Bengong.id
+
 Bengong.id menghormati privasi lu. Data yang kami simpan:
-• Kunci Akses: Kami simpan kode kunci untuk validasi paket bengong.
-• Local Storage: Sisa waktu bengong lu disimpan di browser lu sendiri (localStorage), bukan
-di server kami.
-• Kontak: Kalo lu WA kami, nomor lu kami simpan untuk bantuan.
-• Pembayaran: Kami TIDAK simpan nomor kartu. Semua pembayaran lewat payment
-gateway resmi.
-• Catatan: Semua coretan/catatan di Ruang Bengong disimpan lokal di device lu. Kami tidak
-bisa baca.
+- Kunci Akses: Kami simpan kode kunci untuk validasi paket bengong.
+- Local Storage: Sisa waktu bengong lu disimpan di browser lu sendiri (localStorage), bukan di server kami.
+- Kontak: Kalo lu WA kami, nomor lu kami simpan untuk bantuan.
+- Pembayaran: Kami TIDAK simpan nomor kartu. Semua pembayaran lewat payment gateway resmi.
+- Catatan: Semua coretan / catatan di Ruang Bengong disimpan lokal di device lu. Kami tidak bisa baca.
 
+Kami tidak menjual data lu ke pihak ketiga. Data hanya dipakai untuk menjalankan layanan Bengong.id.
+Ada pertanyaan? Hubungi: bengong.id.official@gmail.com`,
 
-Kami tidak menjual data lu ke pihak ketiga. Data hanya dipakai untuk menjalankan layanan
-Bengong. .id.
-Ada pertanyaan? Hubungi: bengong.id.official@gmail.com"
-
-  'Syarat': "Syarat & Ketentuan
-
-
-Bengong.id
-
-
+  'Syarat': `Syarat & Ketentuan Bengong.id
 Update terakhir: 29 November 2026
 
-
-Dengan beli dan pakai kunci di Bengong.id, lu setuju
-sama aturan di bawah ini.
-
+Dengan beli dan pakai kunci di Bengong.id, lu setuju sama aturan di bawah ini.
 
 1. Tentang Layanan
-
-
-Bengong.id adalah ruang digital buat bengong, berhenti
-sejenak, nulis, dan baca. Bengong.id BUKAN layanan
-medis, psikolog, atau psikiater. Kalo lagi berat
-banget, hubungi tenaga profesional.
-
+Bengong.id adalah ruang digital buat bengong, berhenti sejenak, nulis, dan baca. Bengong.id BUKAN layanan medis, psikolog, atau psikiater. Kalo lagi berat banget, hubungi tenaga profesional.
 
 2. Kunci & Paket
+- 1 Kunci = 1 User = 1 Device. Jangan di-share.
+- Paket A (2 Jam), B (3 Jam), C (5 Jam), D (1 bulan).
+- Timer jalan otomatis pas masuk Ruang. Kalo browser ke-close, timer tetep jalan (waktu dunia nyata).
+- Kunci yang udah expired / waktunya habis, otomatis hangus.
 
-
-• 1 Kunci = 1 User = 1 Device. Jangan di-share.
-• Paket A(2 Jam), B (3 Jam), C (5 Jam), D(1 bulan).
-• Timer jalan otomatis pas masuk Ruang. Kalo
-browser ke-close, timer tetep jalan (waktu dunia
-nyata).
-• Kunci yang udah expired / waktunya habis,
-otomatis hangus
 3. Pembayaran & Refund
-
-
-• Pembayaran via QRIS / Transfer yang tertera di
-laman bayar
-• Kunci dikirim otomatis dan dapat digunakan
-setelah verifikasi.
-• No Refund kalo kunci udah kepake / udah dikirim,
-kecuali kesalahan dari kami.
-
+- Pembayaran via QRIS / Transfer yang tertera di laman bayar.
+- Kunci dikirim otomatis dan dapat digunakan setelah verifikasi.
+- No Refund kalo kunci udah kepake / udah dikirim, kecuali kesalahan dari kami.
 
 4. Catatan User
+Semua catatan / tulisan lu di Ruang Bengong disimpan di LocalStorage browser lu sendiri. Kalo lu hapus cache / ganti HP, catatan bisa hilang. Kami tidak bertanggung jawab atas kehilangan catatan.
 
-
-Semua catatan / tulisan lu di Ruang Bengong disimpan
-di LocalStorage browser lu sendiri. Kalo lu hapus
-cache / ganti HP, catatan bisa hilang. Kami tidak
-bertanggung jawab atas kehilangan catatan.
-
-
-5.Larangan
-
-
-Dilarang meretas, menjual kembali kunci tanpa izin,
-atau pakai Bengong.id untuk hal ilegal.
-
+5. Larangan
+Dilarang meretas, menjual kembali kunci tanpa izin, atau pakai Bengong.id untuk hal ilegal.
 
 6. Kontak
+WA: 0821-2543-1779
+Email: bengong.id.official@gmail.com`,
 
+  'Bantuan': `Butuh bantuan? Tenang, kita beresin bareng. Ini yang paling sering kejadian:
+
+KUNCI GAK BISA MASUK?
+- Cek lagi hurufnya, harus persis: BNG-... huruf besar semua, ada stripnya.
+- Cek spasi di depan / belakang, jangan sampe ke-copy spasi.
+- Cek statusnya: kalo tulisannya 'Belum di-ACC admin', berarti pesanan lo belum kami ACC, tunggu sebentar ya.
+- Kalo tulisannya 'Kunci salah', berarti kuncinya emang belum terdaftar.
+
+PIN / PIN SURAT GAK BISA?
+- PIN itu 4 angka terakhir dari kunci lo. Contoh BNG-D-10171, PIN-nya 0171.
+- Pertama kali abis beli, lo GAK usah masukin PIN. PIN baru diminta dari kunjungan kedua.
+- Kalo PIN-nya salah terus, cek lagi: jangan sampe ketuker sama nomor pesanan atau nomor WA. PIN-nya cuma 4 angka terakhir kunci.
+- Kalo suratnya hilang, chat Contact Us, kasih nama + nomor WA pas beli.
+
+TIMER GAK JALAN / LAYAR HITAM?
+- Refresh halamannya sekali. Tunggu sampe gambarnya ke-load semua.
+- Coba pake Chrome, jangan pake browser di dalam WA / IG. Buka langsung di Chrome.
+- Cek internet lo, gambar background-nya lumayan gede.
+
+MATA / BULAN GAK BISA DIKLIK?
+- Kliknya pas di tengah mata / bulannya, jangan di pinggirnya.
+- Kalo di HP, coba zoom-out dulu, kadang posisi hotspot-nya geser.
+
+MASUK RUANG TAPI BUKU GAK KEBUKA / MUSIK GAK BUNYI?
+- Balik ke halaman depan, masuk lagi pake kunci yang sama.
+- Cek paket lo: Paket A cuma bisa buka 5 Bab, Paket D yang bisa buka semua 27 Bab.
+
+MASIH MENTOK?
+Klik Contact Us di footer, chat ke WA kami. Ceritain: kunci lo apa (4 digit terakhir aja, jangan full), HP lo apa, dan masalahnya apa. Kami bales biasanya 1x24 jam. Kalo lagi bengong, agak lama dikit, tapi pasti dibales.`,
+
+  'Contact Us': `Hubungi Kami
+
+Ada masalah kunci, PIN, atau mau cerita?
 
 WA: 0821-2543-1779
-Email: bengong.id.official@gmail.com"
+Email: bengong.id.official@gmail.com
+Instagram: @bengong.id12
+TikTok: @bengong.id1
 
-  'Bantuan': "Butuh bantuan? Tenang, kita beresin bareng. Ini yang paling sering kejadian:\n\nKUNCI GAK BISA MASUK?\n- Cek lagi hurufnya, harus persis: BNG-... huruf besar semua, ada stripnya.\n- Cek spasi di depan / belakang, jangan sampe ke-copy spasi.\n- Cek statusnya: kalo tulisannya 'Belum di-ACC admin', berarti pesanan lo belum kami ACC, tunggu sebentar ya.\n- Kalo tulisannya 'Kunci salah', berarti kuncinya emang belum terdaftar.\n\nPIN / PIN SURAT GAK BISA?\n- PIN itu 4 angka terakhir dari kunci lo. Contoh BNG-D-10171, PIN-nya 0171.\n- Pertama kali abis beli, lo GAK usah masukin PIN. PIN baru diminta dari kunjungan kedua.\n- Kalo PIN-nya salah terus, cek lagi: jangan sampe ketuker sama nomor pesanan atau nomor WA. PIN-nya cuma 4 angka terakhir kunci.\n- Kalo suratnya hilang, chat Contact Us, kasih nama + nomor WA pas beli.\n\nTIMER GAK JALAN / LAYAR HITAM?\n- Refresh halamannya sekali. Tunggu sampe gambarnya ke-load semua.\n- Coba pake Chrome, jangan pake browser di dalam WA / IG. Buka langsung di Chrome.\n- Cek internet lo, gambar background-nya lumayan gede.\n\nMATA / BULAN GAK BISA DIKLIK?\n- Kliknya pas di tengah mata / bulannya, jangan di pinggirnya.\n- Kalo di HP, coba zoom-out dulu, kadang posisi hotspot-nya geser.\n\nMASUK RUANG TAPI BUKU GAK KEBUKA / MUSIK GAK BUNYI?\n- Balik ke halaman depan, masuk lagi pake kunci yang sama.\n- Cek paket lo: Paket A cuma bisa buka 5 Bab, Paket D yang bisa buka semua 27 Bab.\n\nMASIH MENTOK?\nKlik Contact Us di footer, chat ke WA kami. Ceritain: kunci lo apa (4 digit terakhir aja, jangan full), HP lo apa, dan masalahnya apa. Kami bales biasanya 1x24 jam. Kalo lagi bengong, agak lama dikit, tapi pasti dibales."
+Chat aja, jangan malu. Kami bales 1x24 jam.`
 };
     function bukaInfo(judul) {
       document.getElementById('info-title').textContent = judul;
